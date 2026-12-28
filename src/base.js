@@ -48,7 +48,7 @@ function wake() {   // iPhones only play songs later on if this same player has 
   if (loud && woken !== 2) { tune.src = SILENCE; tune.play().catch(() => {}); } woken = loud ? 2 : woken || 1;
   if (AC.state !== 'running') AC.resume(); hush();
 }
-function hush() { if (out) out.gain.value = quiet ? 0 : .5; if (!cueing) tune.muted = quiet; const on = loud && !quiet; $('#snd').hidden = !loud; $('#snd').setAttribute('aria-pressed', !on); $('#snd').setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on'); }
+function hush() { if (out) out.gain.value = quiet ? 0 : .5; if (!cueing) tune.muted = quiet; const on = loud && !quiet; $('#snd').hidden = !loud; document.body.classList.toggle('loud', loud); $('#snd').setAttribute('aria-pressed', !on); $('#snd').setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on'); }
 function note(a, b, len, type = 'sine', vol = .5, at = 0) {
   if (!AC || !loud) return;
   const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();

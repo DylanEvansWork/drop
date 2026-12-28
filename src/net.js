@@ -36,10 +36,10 @@ class Relay {
       }
     };
     ws.onclose = ws.onerror = () => { if (this.ws === ws) this.lost(); };
-    clearInterval(this.beat); this.beat = setInterval(() => { if (Date.now() - this.heard > 25000) { this.kick(); } else if (ws.readyState === 1 && this.up) ws.send(new Uint8Array([0xC0, 0])); }, 10000);
+    clearInterval(this.beat); this.beat = setInterval(() => { const q = Date.now() - this.heard; if (!this.up) return; if (q > 7500) this.kick(); else if (q > 2400 && ws.readyState === 1) ws.send(new Uint8Array([0xC0, 0])); }, 2500);   // gone quiet? Say hello, and if nothing comes back, start again
     this.slow = setTimeout(() => { if (!this.up && this.ws === ws) this.kick(); }, 9000);
   }
-  lost() { clearInterval(this.beat); clearTimeout(this.slow); const was = this.up; this.up = false; this.ws = null; if (was) this.changed(); if (!this.dead) { clearTimeout(this.retry); this.retry = setTimeout(() => this.open(), Math.min(8000, 400 * 2 ** this.tries++)); } }
+  lost() { clearInterval(this.beat); clearTimeout(this.slow); const was = this.up; this.up = false; this.ws = null; if (was) this.changed(); if (!this.dead) { clearTimeout(this.retry); this.retry = setTimeout(() => this.open(), Math.min(2500, 300 * 2 ** this.tries++)); } }
   kick() { const w = this.ws; this.ws = null; if (w) { w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch {} } this.lost(); }
   check() { if (this.up && this.ws?.readyState === 1) { this.ws.send(new Uint8Array([0xC0, 0])); const t = Date.now(); setTimeout(() => { if (this.up && this.heard < t) { this.tries = 0; this.kick(); } }, 2500); } else { this.tries = 0; this.kick(); } }   // phones quietly drop connections while they're asleep
   send(topic, bytes) { if (this.up && this.ws?.readyState === 1) { this.ws.send(Relay.packet(0x30, Relay.str(topic), bytes)); return true; } return false; }

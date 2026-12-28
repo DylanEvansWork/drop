@@ -7,16 +7,16 @@ let editing = false, G = null, drawn = '', update = null, heard = 0, ROOM = null
 const body = document.body, stage = $('#stage'), rail = $('#rail'), lv = $('#lv'), SITE = (location.host + location.pathname).replace(/(index\.html)?$/, '').replace(/\/$/, '');
 const who = id => G.P.find(p => p.id === id), you = () => G && who(ME.id), named = id => id === ME.id ? 'you' : who(id)?.name || 'someone', boss = () => who(G.id)?.name || 'the host';
 const later = (f, ms) => { const t = setTimeout(f, ms); tidy.push(() => clearTimeout(t)); return t; };   // gets called off if the screen changes first
-const buzzer = p => { try { navigator.vibrate?.(p); } catch {} };
+const buzzer = p => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(p); } catch {} };
 
 // ----- telling the host what you did. Each thing gets sent again and again until the host says it's got it -----
 let acts = [], count = 0, got = '', beat = 0, preK = '';
 function act(k, x = {}) {
-  if (HOST) return HOST.mine(k, x);
+  if (HOST) return HOST.mine(k, x); if (/boing|poke/.test(k) && acts.some(x => x.k === k)) return;   // a kid hammering the screen can't hold up their own answer
   count = Math.max(count, you()?.a || 0) + 1; acts.push({ a: count, m: G.m, k, ...x }); post();
 }
 const post = () => ROOM?.send({ id: ME.id, ...(wanting ? { me: { name: ME.name, face: ME.face, era: ME.era }, got, act: acts[0] } : { hi: 1 }) });
-setInterval(() => { if (ROOM && (acts.length || !wanting || !(beat++ % 5))) post(); if (ROOM && you()) offlineSay(!ROOM.up ? 1 : Date.now() - heard > 7000 ? 2 : 0); }, 500);
+setInterval(() => { if (ROOM && (acts.length || !wanting || !(beat++ % 5))) post(); if (ROOM && you()) offlineSay(!ROOM.up ? 1 : Date.now() - heard > 8500 ? 2 : 0); }, 500);
 function ahead(p) {   // the host says what's coming up, so it's loaded before the clock starts
   if (HOST || !p || p.k === preK) return; preK = p.k; const done = () => { if (preK === p.k) { got = p.k; post(); } };
   if (/^https:\/\/commons\.wikimedia\.org\//.test(p.img)) shot(p.img).then(done); else if (p.snd && loud) cue(p.snd).then(done); else done();
@@ -28,7 +28,8 @@ function see(raw) {
   const was = G, o = G = clean(raw); heard = Date.now();
   if (!HOST) {
     if (o.v === 'gone') return leave(`${boss()} closed the game.`); if (o.out.includes(ME.id)) return leave('You’ve been booted out. Harsh.');
-    if (!you()) return knock(was); const a = you().a, n = acts.length; acts = acts.filter(x => x.a > a); if (n && acts.length && acts.length < n) post();
+    if (!you()) return knock(was); if (!wanting) { wanting = true; loud = !!ME.far; hush(); awake(); post(); }   // back after a refresh, and the host still knows them
+    const a = you().a, n = acts.length; acts = acts.filter(x => x.a > a); if (n && acts.length && acts.length < n) post();
     ahead(o.pre);
   }
   if (editing && o.v === 'lobby') return update(o); editing = false;   // don't wipe the form while somebody's typing their name
@@ -107,7 +108,7 @@ const optHTML = (q, two) => `<div class="opts${two ? ' g2' : ''}">${q.opts.map((
 const lockHTML = (c, hint) => c.plays ? `<button class="b main" id="lock" disabled>${hint}</button>` : '';
 const SCREEN = {
   beat(q, c) {
-    stage.innerHTML = c.top('Name the song', q.tag) + `<${loud ? 'button' : 'div'} class="disc" id="disc"${loud ? ' aria-label="Hear it again"' : ''}><span id="sec"></span></${loud ? 'button' : 'div'}><div id="zone">${optHTML(q)}</div>`;
+    stage.innerHTML = c.top('Name the song', q.tag) + `<div class="deck big1"><${loud ? 'button' : 'div'} class="disc" id="disc"${loud ? ' aria-label="Hear it again"' : ''}><span id="sec"></span></${loud ? 'button' : 'div'}></div><div id="zone">${optHTML(q)}</div>`;
     let now = 1; if (loud) $('#disc').onclick = () => clip(now);
     return { step(s, T) { now = q.clip[s]; $('#sec').innerHTML = `${now}<small>sec</small>`; clip(now, T > now * 2 + 1.8 ? now + 1 : 0); } };   // short ones play twice if there's time
   },

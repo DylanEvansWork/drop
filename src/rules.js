@@ -50,7 +50,7 @@ const DEAL = {
     const song = fresh(around(Math.min(home.era, LAST), deep, 2, 30), used.song, s => s.id, f), o = [song], near = shuf(around(song.y, deep, 1, 24)), add = s => { if (o.length < 4 && !o.some(x => plain(x.t) === plain(s.t))) o.push(s); };
     if (lvl > 2) shuf(SONGS.filter(s => s.a === song.a && s !== song && Math.abs(s.y - song.y) < 8)).slice(0, lvl > 4 ? 2 : 1).forEach(add);   // on the harder levels, one of the wrong ones is by the same singer
     for (const s of near.sort((a, b) => f(b) * Math.random() - f(a) * Math.random())) if (!o.some(x => x.a === s.a)) add(s);
-    const tag = deep ? `Deep cut, ${song.y}. Double points` : home.era > LAST ? `From ${song.y}, so it’s ${home.name}’s turf` : `From about when ${home.name} was 14`;
+    const tag = deep ? `Deep cut, ${song.y}. Double points` : home.era > LAST ? `From ${song.y}, so it’s ${home.name}’s turf` : `From ${home.name}’s teens`;
     return { type: 'beat', song: { id: song.id, t: song.t, a: song.a, y: song.y }, deep, tag, a: song.t, opts: shuf(o).map(s => s.t), who: Object.fromEntries(o.map(s => [s.t, s.a])), clip: L.clip };
   },
   pin({ lvl }) { const x = tiered(PLACES, used.place, LEVEL[lvl].tier); return { type: 'pin', file: x.file, at: [x.lat, x.lon], fx: x.fx, fy: x.fy, place: x.name, fact: x.fact, by: x.by, wide: lvl > 2 ? 1920 : 1280 }; },

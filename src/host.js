@@ -28,7 +28,7 @@ class Host {
     if (o.id === 'new' + this.boot) return; if (o.hi && !o.me) { this.push(); return; }   // someone's looking for us
     if (this.out.includes(o.id)) return this.push();
     let p = this.P.find(p => p.id === o.id);
-    if (o.bye) { if (p) { if (this.g.v === 'lobby') this.P = this.P.filter(x => x !== p); else p.on = 0; this.push(); } return; }
+    if (o.bye) { if (p) { if (this.g.v === 'lobby') this.P = this.P.filter(x => x !== p); else p.on = p.seen = 0; this.push(); this.ring(); } return; }
     if (!o.me) return;
     if (!p) { if (this.P.length >= 12) return; p = this.add(o.id, o.me); if (!p) return; S.join(); this.push(); }
     const was = p.on; p.seen = Date.now(); p.on = 1; p.got = o.got; if (!was) this.push();
@@ -48,6 +48,7 @@ class Host {
     if (name && !other(x => x.name.toLowerCase() === name.toLowerCase())) p.name = name; if (FACES[me.face] && !other(x => x.face === me.face)) p.face = me.face; p.era = clamp(Math.round(+me.era) || p.era, 1939, 2036); this.push();
   }
   look() {   // who's still here? A phone that's gone to sleep stops talking, so nobody waits for it
+    if (this.live && !this.room.up) { for (const p of this.P) if (p.on) p.seen = Date.now(); return; }   // it's this phone that's lost signal, not all of them
     let ch = false; for (const p of this.P) { const on = +(p.bot || p.id === ME.id || Date.now() - p.seen < 9000); if (on !== p.on) { p.on = on; ch = true; } } if (ch) { this.push(); this.ring(); }
   }
   here() { return this.P.filter(p => p.on); }
@@ -63,7 +64,7 @@ class Host {
   ring() { for (const b of this.bells.splice(0)) b(); }
   async until(done, ms = Infinity, clock = false, each) {   // time stands still if this phone goes to sleep
     let left = ms / FAST, last = performance.now();
-    while (!this.dead && !done()) { if (left <= 0) return false; await Promise.race([new Promise(r => this.bells.push(r)), sleep(clamp(left, 5, each ? 80 : 200))]); const now = performance.now(); left -= Math.min(now - last, 500) * (this.hurry?.() ? 3 : 1); last = now; if (clock) this.g.left = Math.max(0, left); each?.(left); }
+    while (!this.dead && !done()) { if (left <= 0) return false; await Promise.race([new Promise(r => this.bells.push(r)), sleep(clamp(left, 5, each ? 80 : 200))]); const now = performance.now(); if (!this.live || this.room.up) left -= Math.min(now - last, 500) * (this.hurry?.() ? 3 : 1); last = now; if (clock) this.g.left = Math.max(0, left); each?.(left); }
     return !this.dead;
   }
   go() { this.went = true; this.ring(); }   // the host tapped Next
