@@ -1,0 +1,81 @@
+# Pin Drop photos, all from Wikimedia Commons. how hard (1 to 3) | file | lat | lon | where to start zoomed in, x% y% | name | a fact | who took it
+1 | Ahu Tongariki.jpg | -27.126 | -109.277 | 40 22 | Easter Island | Chile owns it, and Chile is about 3,500 km away. | Rivi, CC BY-SA 3.0
+1 | Treasury petra crop.jpeg | 30.322 | 35.452 | 50 55 | Petra, Jordan | Carved straight into the cliff about 2,000 years ago. | Graham Racher, CC BY-SA 2.0
+2 | Angel of the North, Gateshead.jpg | 54.914 | -1.589 | 60 42 | The Angel of the North, Gateshead | Its wings are nearly as wide as a jumbo jet’s. | Samson Ng . D201@EAL, CC BY-SA 4.0
+1 | Buddhist monks in front of the Angkor Wat.jpg | 13.412 | 103.867 | 67 78 | Angkor Wat, Cambodia | It’s on the Cambodian flag. | sam garza, CC BY 2.0
+1 | Blackpool tower from central pier ferris wheel.jpg | 53.816 | -3.055 | 47 28 | Blackpool, England | The tower opened in 1894. | zergo512, BSD
+2 | Borobudur-Nothwest-view.jpg | -7.608 | 110.204 | 50 42 | Borobudur, Java, Indonesia | It’s the biggest Buddhist temple in the world. | Gunawan Kartapranata, Public domain
+1 | Canal Grande Chiesa della Salute e Dogana dal ponte dell Accademia.jpg | 45.431 | 12.334 | 50 84 | Venice, Italy | It has more than 400 bridges. | Wolfgang Moroder, CC BY-SA 3.0
+2 | Cappadocia Aerial View Landscape.jpg | 38.65 | 34.85 | 58 72 | Cappadocia, Turkey | People used to live in whole cities underground here. | Benh LIEU SONG, CC BY-SA 4.0
+1 | Causeway-code poet-4.jpg | 55.241 | -6.512 | 45 72 | The Giant’s Causeway, Northern Ireland | About 40,000 stone columns, and no giant was involved. | code poet on flickr., CC BY-SA 2.0
+1 | Christ on Corcovado mountain.JPG | -22.952 | -43.211 | 80 55 | Rio de Janeiro, Brazil | The statue gets struck by lightning most years. | Artyominc, CC BY-SA 3.0
+1 | Clifton Suspension Bridge-9350.jpg | 51.455 | -2.628 | 19 25 | Clifton Suspension Bridge, Bristol | It was finished in 1864, after Brunel had died. | Gothick, CC BY-SA 3.0
+3 | Great Mosque of Djenné 1.jpg | 13.905 | -4.555 | 52 40 | Djenné, Mali | It’s the biggest mud-brick building in the world. | Andy Gilham, CC BY-SA 3.0
+2 | Ha Long Bay in 2019.jpg | 20.86 | 107.08 | 42 76 | Ha Long Bay, Vietnam | There are well over 1,000 islands. | Taewangkorea, CC BY-SA 4.0
+3 | Longyearbyen colourful homes.jpg | 78.22 | 15.65 | 45 58 | Longyearbyen, Svalbard | The sun doesn’t come up for nearly four months here. | Svalbard Global Seed Vault/Peter Vermeij, Attribution
+1 | Machu Picchu, Perú, 2015-07-30, DD 47.JPG | -13.163 | -72.545 | 78 62 | Machu Picchu, Peru | The Incas built it in the 1400s without wheels or iron tools. | Diego Delso, CC BY-SA 4.0
+2 | Moraine Lake 17092005.jpg | 51.322 | -116.186 | 48 70 | Moraine Lake, Canada | It used to be on the back of the Canadian $20 note. | Gorgo, Public domain
+1 | Saint Basil's Cathedral in Moscow.jpg | 55.7525 | 37.623 | 28 48 | St Basil’s, Moscow | It’s really a bunch of small churches stuck together. | Tsy1980, CC BY-SA 4.0
+2 | Salar de Uyuni, Bolivia, 2016-02-04, DD 10-12 HDR.JPG | -20.134 | -67.489 | 50 52 | Salar de Uyuni, Bolivia | It’s the biggest salt flat in the world. | Diego Delso, CC BY-SA 4.0
+1 | Schloss Neuschwanstein 2013.jpg | 47.557 | 10.75 | 38 40 | Neuschwanstein, Germany | Disney pinched the look for Sleeping Beauty’s castle. | Thomas Wolf, www.foto-tw.de, CC BY-SA 3.0 de
+1 | Tokyo Shibuya Scramble Crossing 2018-10-09.jpg | 35.66 | 139.701 | 34 42 | Shibuya Crossing, Tokyo | Thousands of people can cross in one go. | Benh LIEU SONG, CC BY-SA 2.0
+3 | Socotra dragon tree.JPG | 12.48 | 54.03 | 50 26 | Socotra, Yemen | They’re dragon’s blood trees, and the sap is bright red. | Boris Khvostichenko, CC BY-SA 4.0
+1 | Stonehenge2007 07 30.jpg | 51.179 | -1.826 | 62 58 | Stonehenge, England | Some of the stones came all the way from Wales. | garethwiscombe, CC BY 2.0
+1 | Sydney Australia. (21339175489).jpg | -33.857 | 151.215 | 58 52 | Sydney, Australia | The opera house went about 14 times over budget. | Bernard Spragg. NZ from Christchurch, CC0
+1 | Table Mountain DanieVDM.jpg | -33.957 | 18.403 | 52 48 | Table Mountain, South Africa | The cloud that sits on top is called the tablecloth. | Danie van der Merwe from Cape Town, CC BY 2.0
+2 | The Golden Temple of Amrithsar 7.jpg | 31.62 | 74.877 | 50 30 | The Golden Temple, Amritsar, India | Its kitchen feeds tens of thousands of people a day, for free. | Shagil Kannur, CC BY-SA 4.0
+1 | Times Square, New York City (HDR).jpg | 40.758 | -73.985 | 30 45 | Times Square, New York | It’s rammed every New Year’s Eve. | Francisco Diez from New Jersey, USA, CC BY 2.0
+1 | Uluru, helicopter view, cropped.jpg | -25.345 | 131.037 | 45 45 | Uluru, Australia | There’s more of it below the ground than above. | Corey Leopold, CC BY 2.0
+2 | Kjeragbolten.jpg | 59.034 | 6.593 | 47 52 | Kjeragbolten, Norway | That rock is wedged over a drop of nearly 1,000 metres. | Svein-Magne Tunli, CC BY-SA 3.0
+1 | Pyramids of the Giza Necropolis.jpg | 29.976 | 31.133 | 42 58 | The Pyramids, Giza, Egypt | The biggest one was the tallest building in the world for about 3,800 years. | KennyOMG, CC BY-SA 4.0
+1 | Taj Mahal (Edited).jpeg | 27.175 | 78.042 | 43 62 | The Taj Mahal, Agra, India | An emperor built it as a tomb for his wife. | Yann, CC BY-SA 4.0
+1 | Mount Rushmore detail view (100MP).jpg | 43.879 | -103.459 | 55 62 | Mount Rushmore, USA | They were meant to be carved down to the waist, but the money ran out. | Thomas Wolf, CC BY-SA 3.0
+1 | Golden Gate Bridge as seen from Battery East.jpg | 37.82 | -122.479 | 14 72 | The Golden Gate Bridge, San Francisco | The US Navy wanted it black with yellow stripes. | Frank Schulenburg, CC BY-SA 4.0
+1 | Hagia Sophia (228968325).jpeg | 41.008 | 28.98 | 52 46 | Hagia Sophia, Istanbul | It’s been a cathedral, a mosque and a museum, and now it’s a mosque again. | Adli Wahid, CC BY-SA 3.0
+1 | 3Falls Niagara.jpg | 43.08 | -79.075 | 30 62 | Niagara Falls, Canada and the USA | A 63-year-old teacher went over it in a barrel in 1901, and lived. | Saffron Blaze, CC BY-SA 3.0
+1 | Chichen Itza 3.jpg | 20.683 | -88.569 | 49 58 | Chichén Itzá, Mexico | Clap at the bottom of the steps and it chirps back at you like a bird. | Daniel Schwen, CC BY-SA 4.0
+1 | Oia sunset - panoramio (2).jpg | 36.467 | 25.367 | 46 52 | Santorini, Greece | The island’s what’s left of a volcano that blew itself to bits. | TomasEE, CC BY 3.0
+1 | Mont-Saint-Michel vu du ciel.jpg | 48.636 | -1.511 | 56 70 | Mont-Saint-Michel, France | Fewer than 50 people actually live here. | Amaustan, CC BY-SA 4.0
+2 | Cataratas Victoria, Zambia-Zimbabue, 2018-07-27, DD 04.jpg | -17.924 | 25.857 | 52 48 | Victoria Falls, Zambia and Zimbabwe | The local name means “the smoke that thunders”. | Diego Delso, CC BY-SA 4.0
+2 | The walls of the fortress and View of the old city. panorama.jpg | 42.64 | 18.108 | 55 44 | Dubrovnik, Croatia | It’s King’s Landing in Game of Thrones. | Zysko serhii, CC BY-SA 4.0
+2 | Granada - View from Mirador de San Nicolás - 02.jpg | 37.178 | -3.59 | 41 54 | The Alhambra, Granada, Spain | The name means “the red one” in Arabic. | Diego Delso, CC BY-SA 4.0
+2 | Torii path with lantern at Fushimi Inari Taisha Shrine, Kyoto, Japan.jpg | 34.967 | 135.773 | 27 81 | Fushimi Inari, Kyoto, Japan | There are thousands of gates, and lots of them were paid for by businesses. | Basile Morin, CC BY-SA 4.0
+2 | Durdle Door Overview.jpg | 50.621 | -2.277 | 75 38 | Durdle Door, Dorset, England | The name comes from an old word for drilling a hole. | Saffron Blaze, CC BY-SA 3.0
+2 | Eilean Donan Castle, Scotland - Jan 2011.jpg | 57.274 | -5.516 | 54 43 | Eilean Donan, Scotland | It was blown up in 1719 and sat there as rubble for 200 years. | Diliff, CC BY-SA 3.0
+2 | Pamukkale, Denizli 2026 68.jpg | 37.924 | 29.123 | 46 70 | Pamukkale, Turkey | The name means “cotton castle”. | Biologg, CC BY-SA 4.0
+2 | Hallstatt - Zentrum .JPG | 47.562 | 13.649 | 70 64 | Hallstatt, Austria | China liked it so much they built a copy. | C.Stadler/Bwag, CC BY-SA 4.0
+2 | Meteora's monastery 2.jpg | 39.714 | 21.631 | 67 77 | Meteora, Greece | The monks used to get winched up here in nets. | Stathis floros, CC BY-SA 4.0
+2 | Cliffs-Of-Moher-OBriens-From-South.JPG | 52.972 | -9.426 | 77 56 | The Cliffs of Moher, Ireland | They’re the Cliffs of Insanity in The Princess Bride. | Bjørn Christian Tørrissen, CC BY-SA 3.0
+2 | The Storr by Grinner.jpg | 57.507 | -6.184 | 48 36 | The Storr, Isle of Skye, Scotland | A hoard of Viking silver turned up on the beach near here in 1891. | Grinner, CC BY-SA 3.0
+2 | Portmeirion, Wales (48559387366).jpg | 52.913 | -4.099 | 65 42 | Portmeirion, Wales | They filmed The Prisoner here in the 1960s. | Mike McBey, CC BY 2.0
+2 | Sintra - Palacio da Pena (20332995770).jpg | 38.788 | -9.391 | 27 54 | Pena Palace, Sintra, Portugal | It faded to grey for years, until somebody painted it again. | Singa Hitam, CC BY 2.0
+2 | Bryggen, Bergen, Noruega, 2019-09-08, DD 115-117 PAN.jpg | 60.397 | 5.323 | 50 48 | Bergen, Norway | It rains here more than 200 days a year. | Diego Delso, CC BY-SA 4.0
+2 | Matera - View from Sant'Agostino.jpg | 40.666 | 16.604 | 56 53 | Matera, Italy | People were still living in caves here in the 1950s. | Benjamin Smith, CC BY-SA 4.0
+2 | Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg | 35.171 | -5.27 | 35 53 | Chefchaouen, Morocco | Nobody can agree why it’s all painted blue. | Badr Rachadi, CC BY-SA 4.0
+2 | Bagan, Burma.jpg | 21.172 | 94.86 | 51 69 | Bagan, Myanmar | There are more than 2,000 temples left. There used to be about 10,000. | Corto Maltese 1999, CC BY 2.0
+2 | Sigiriya (141688197).jpeg | 7.957 | 80.76 | 53 33 | Sigiriya, Sri Lanka | A king built his palace on top of that rock in the 400s. | Wrobell, CC BY-SA 3.0
+2 | Tikal 3.jpg | 17.222 | -89.624 | 75 51 | Tikal, Guatemala | It’s the rebel base in the first Star Wars. | Mundo Maya, CC BY-SA 4.0
+3 | Perito Moreno Glacier 2023.jpg | -50.5 | -73.133 | 50 63 | Perito Moreno Glacier, Argentina | The front of it’s about five kilometres wide. | Fernando, CC BY-SA 4.0
+3 | Leshan Buddha Statue View.JPG | 29.545 | 103.773 | 53 61 | The Leshan Buddha, China | It’s 71 metres tall. You could sit on one of its toenails. | Ariel Steiner, CC BY-SA 2.5
+3 | Adansonia grandidieri Pat Hooper.jpg | -20.25 | 44.419 | 54 56 | The Avenue of the Baobabs, Madagascar | They used to be in the middle of a thick forest. | Pat Hooper, CC BY-SA 2.0
+3 | Dead Vlei 4.jpg | -24.76 | 15.292 | 68 50 | Deadvlei, Namibia | Those trees have been dead for about 600 years. | Ikiwaner, GFDL 1.2
+3 | Gásadalur (51256491640).jpg | 62.112 | -7.435 | 54 62 | Gásadalur, Faroe Islands | There was no road here until the 2000s. The postman had to walk over the mountain. | Mike Maguire, CC BY 2.0
+3 | Reine at Reinefjorden, 2010 September.jpg | 67.932 | 13.089 | 61 58 | Reine, Lofoten Islands, Norway | It’s inside the Arctic Circle, and it’s covered in drying cod every spring. | Ximonic, CC BY-SA 3.0
+3 | 1 tianzishan wulingyuan zhangjiajie 2012.jpg | 29.35 | 110.435 | 52 58 | Zhangjiajie, China | One of these pillars got renamed after the mountains in Avatar. | chensiyuan, CC BY-SA 4.0
+3 | RegistanSquare Samarkand.jpg | 39.655 | 66.976 | 82 50 | The Registan, Samarkand, Uzbekistan | The name means “sandy place”. They’ve tidied up since. | Gustavo Jeronimo from Aranjuez, Spain, CC BY 2.0
+3 | مدينة شبام حضرموت.jpg | 15.927 | 48.627 | 54 41 | Shibam, Yemen | Those tower blocks are made of mud. They’ve been building them like that for about 500 years. | Bkar6190, CC BY-SA 4.0
+3 | Paro Taktsang, Bhutan (edited).jpg | 27.492 | 89.363 | 44 47 | The Tiger’s Nest, Bhutan | The story goes that a guru flew up here on the back of a tiger. | Nina R, CC BY 2.0
+3 | Perast 100.jpg | 42.487 | 18.699 | 33 25 | Perast, Montenegro | There’s an island in the bay here made out of rocks and sunken ships. | FrDr, CC BY-SA 4.0
+3 | Chocolate Hills Bohol.JPG | 9.917 | 124.167 | 50 66 | The Chocolate Hills, Philippines | There are well over 1,000 of them, and they go brown in the dry season. | P199, CC BY-SA 3.0
+3 | Darvasa gas crater panorama.jpg | 40.252 | 58.44 | 37 51 | The Darvaza Crater, Turkmenistan | It’s a gas field that caught fire decades ago. They call it the Gates of Hell. | Tormod Sandtorv, CC BY-SA 2.0
+3 | Lençóis Maranhenses 2018.jpg | -2.533 | -43.117 | 49 53 | Lençóis Maranhenses, Brazil | It looks like a desert, but it’s soaked. Those are rainwater lagoons. | Julius Dadalti, CC BY-SA 4.0
+3 | Wat Rong Khun - Chiang Rai.jpg | 19.825 | 99.763 | 48 39 | The White Temple, Chiang Rai, Thailand | There’s a mural inside with the Terminator and Hello Kitty in it. | JJ Harrison, CC BY-SA 3.0
+3 | Rila Monastery, August 2013.jpg | 42.133 | 23.34 | 33 52 | Rila Monastery, Bulgaria | It’s named after a hermit who lived in a cave near here over 1,000 years ago. | Raggatt2000, CC BY-SA 3.0
+3 | Höhlenburg Predjama in Slovenien.jpg | 45.815 | 14.127 | 56 67 | Predjama Castle, Slovenia | Legend says the baron who lived here got hit by a cannonball while he was on the toilet. | Lettkemann, CC BY-SA 4.0
+3 | El Peñol de Guatapé (The Rock of Guatape) 2017-04-10.jpg | 6.219 | -75.179 | 61 43 | El Peñón de Guatapé, Colombia | There are more than 600 steps, built into a crack in the rock. | Sebastian Reategui, CC0
+3 | Kizhi 06-2017 img08 Pogost view.jpg | 62.067 | 35.225 | 69 40 | Kizhi Island, Russia | It’s all wood, and the big church has 22 domes. | A.Savin, FAL
+3 | Ushguli Svaneti Georgia.JPG | 42.918 | 43.016 | 52 47 | Ushguli, Georgia | It’s one of the highest villages in Europe that people live in all year. | Florian Pinel, CC BY-SA 3.0
+3 | Monasterio Khor Virap, Armenia, 2016-10-01, DD 25.jpg | 39.878 | 44.576 | 35 78 | Khor Virap, Armenia | The mountain’s Ararat, where Noah’s supposed to have parked. It’s over the border in Turkey. | Diego Delso, CC BY-SA 4.0
+3 | Nuuk, Greenland skyline aerial view.jpg | 64.177 | -51.736 | 44 53 | Nuuk, Greenland | It’s the capital, and only about 20,000 people live here. | Quintin Soloviev, CC BY 4.0
+3 | Ushuaia aerial panorama.jpg | -54.807 | -68.308 | 43 62 | Ushuaia, Argentina | It’s about as far south as cities go. Boats to Antarctica leave from here. | Deensel, CC BY 2.0
+3 | Roraima3 (79).JPG | 5.143 | -60.763 | 48 44 | Mount Roraima, Venezuela | It’s supposed to be what gave Conan Doyle the idea for The Lost World. | Paolo Costa Baldi, CC BY-SA 3.0
