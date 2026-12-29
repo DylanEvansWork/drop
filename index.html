@@ -888,7 +888,7 @@ function play(o) {
   body.dataset.v = 'play'; stage.className = ''; colour(q.type); bar(ROUND[q.type].name, at(o)); level(0);
   drawRail(N || secs(q, q.lvl).map((_, i, a) => a.slice(i).reduce((x, y) => x + y) * (o.set.slow ? 1.5 : 1) + 's'));   // on the last one there's no number to win, so it's just how long you've got
   const text = (s, t) => { const e = $(s); if (e && e.textContent !== t) e.textContent = t; };
-  const label = () => { const b = $('#lock'); if (!b || !choice || mine) return; const n = N?.[Math.max(0, step)], h = (N ? `Lock it in for ${n}` : 'Lock it in') + (q.opts ? `<small>Get it wrong and you lose ${n}</small>` : q.type === 'jaw' ? '' : half); if (b.disabled) { b.disabled = false; b.animate([{ transform: 'scale(.92)' }, { transform: 'scale(1.04)' }, { transform: 'none' }], 260); } if (b.was !== h) b.innerHTML = b.was = h; };
+  const label = () => { const b = $('#lock'); if (!b || !choice || mine) return; const n = N?.[Math.max(0, step)], h = (N ? `Lock it in for ${n}` : 'Lock it in') + (q.type === 'jaw' ? '' : step > 3 ? '<small>Locks itself when time’s up</small>' : q.opts ? `<small>Get it wrong and you lose ${n}</small>` : half); if (b.disabled) { b.disabled = false; b.animate([{ transform: 'scale(.92)' }, { transform: 'scale(1.04)' }, { transform: 'none' }], 260); } if (b.was !== h) b.innerHTML = b.was = h; };
   const c = {
     plays: !!you(), hit: q.victim === ME.id, by: q.low && called(q.low, true), bet: q.bets?.[ME.id] || 200, over: () => mine === 'in',
     top: (h, sub) => `<div class="top"><h2 id="ask">${h}</h2><p class="tag" id="sub">${sub || ''}</p></div>`,
@@ -900,7 +900,8 @@ function play(o) {
     if (!c.keep) text('#ask', N ? `You’re in at ${N[s]}` : `You’re in for ${money(c.bet)}`); c.at = s;
   };
   const wireOpts = () => { for (const b of $$('#zone .opts .b')) b.onclick = () => {
-    if (mine === 'in') return; for (const x of $$('#zone .sel')) x.classList.remove('sel'); b.classList.add('sel'); c.choose({ pick: +b.dataset.i }); if (mine) c.lock();   // if you've buzzed, the first thing you tap is your answer
+    if (mine === 'in') return; const again = b.classList.contains('sel'), k = $('#lock'); if (again && !mine) { if (performance.now() - b.at > 600) { b.classList.remove('sel'); choice = null; k.disabled = true; k.textContent = 'Pick one'; k.was = ''; } return; }   // tap it again to take it back, but not if you've just got jumpy fingers
+    for (const x of $$('#zone .sel')) x.classList.remove('sel'); b.classList.add('sel'); b.at = performance.now(); c.choose({ pick: +b.dataset.i }); if (mine) c.lock();   // if you've buzzed, the first thing you tap is your answer
   }; $('#lock').onclick = () => c.lock(); snug(); };
   const full = $('#cover'); full.hidden = o.s >= 0; full.innerHTML = `<h2>${q.song || q.type === 'beat' || q.type === 'mic' ? 'Shhh' : 'Ready?'}</h2><p>${o.i + 1 === o.of ? 'Last question' : `Question ${o.i + 1}`}</p>`;
   X = SCREEN[q.type](q, c); const hidden = () => q.opts && !mine && L.buzz > Math.max(0, step); let zoneHTML = '';
@@ -944,7 +945,7 @@ const VIEW = {
       wireLevels(); $('#more').onclick = settings; if (!o.solo) { drawQR($('#qr'), o.code); $('#share').onclick = share; $('#check').onclick = e => { const was = quiet; quiet = false; hush(); S.honk(); quiet = was; hush(); e.currentTarget.textContent = 'Hear the goose?'; }; }
       for (const b of $$('[data-full]')) b.onclick = () => { wake(); getMap().catch(() => {}); HOST.set.full = b.dataset.full; HOST.remember(); HOST.started = true; HOST.ring(); };
     } else {
-      card(`<h2>You’re in</h2><p class="how">${boss()} starts it when everyone’s here. Tap your face to annoy people.</p><div class="crowd" id="crowd"></div><div class="rules"><h3>How it works</h3><p>Every question starts nearly impossible and worth 500. It keeps getting easier, and the number keeps dropping.</p><p><b>Lock in when you dare.</b> Get it right and you win the number. Get it wrong and you lose it. Never lock in and you lose nothing. When someone goes in, their face pops up next to the number.</p><p id="lvlsay"></p></div><button class="b" id="edit">Change your name or face</button>`);
+      card(`<h2>You’re in</h2><p class="how">${boss()} starts it when everyone’s here. Tap your face to annoy people.</p><div class="crowd" id="crowd"></div><div class="rules"><h3>How it works</h3><p>Every question starts nearly impossible and worth 500. It keeps getting easier, and the number keeps dropping.</p><p><b>Lock in when you dare.</b> Get it right and you win the number. Get it wrong and you lose it. Pick nothing and you lose nothing. When someone goes in, their face pops up next to the number.</p><p id="lvlsay"></p></div><button class="b" id="edit">Change your name or face</button>`);
       $('#edit').onclick = () => form('edit', o.code); getMap().catch(() => {});
     }
     $('#crowd').onclick = () => { act('boing'); };
