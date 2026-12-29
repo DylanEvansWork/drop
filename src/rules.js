@@ -13,9 +13,9 @@ const LEVEL = [null,
 const NUM = [500, 400, 300, 200, 100], nums = q => q.deep ? NUM.map(n => n * 2) : NUM;
 const ROUND = {
   beat: { name: 'Beat Drop', how: l => l.buzz ? 'Name the song. Buzz when you know it, then pick it out. You don’t see the options till then.' : `Name the song. You get ${l.clip[0] < 1 ? 'less than a second' : l.clip[0] === 1 ? 'one second' : 'a couple of seconds'} to start with, then a bit more after every drop.` },
-  pin: { name: 'Pin Drop', how: () => 'Where is this? The photo zooms out after every drop. Closest pins win and furthest pins lose.' },
-  penny: { name: 'Penny Drop', how: l => l.buzz ? 'What am I? The clues get easier. Buzz when the penny drops, then pick it out.' : 'What am I? The clues get easier after every drop. Lock in when the penny does.' },
-  jaw: { name: 'Jaw Drop', how: () => 'How big is it, or how heavy? Nobody knows these. Closest guesses win and furthest guesses lose.' },
+  pin: { name: 'Pin Drop', how: l => `Where is this? The photo zooms out after every drop. The closest half win what they went in at and the rest lose it. Get within ${l.near} km and you can’t lose.` },
+  penny: { name: 'Penny Drop', how: l => l.buzz ? 'Who or what am I? The clues get easier. Buzz when the penny drops, then pick it out.' : 'Who or what am I? The clues get easier after every drop. Lock in when the penny does.' },
+  jaw: { name: 'Jaw Drop', how: () => 'How big is it, or how heavy? Nobody knows these. The closest half win what they went in at and the rest lose it.' },
   mic: { name: 'Mic Drop', how: () => 'Last one, and you decide what it’s worth. Hear a song, then pin where they’re from.' },
 };
 const THINK = { pin: [12, 8, 8, 8, 10], penny: [8, 7, 7, 7, 9], jaw: [10, 7, 7, 7, 9], mic: [8, 8, 8, 8, 8] };
@@ -62,20 +62,21 @@ const DEAL = {
     return { type: 'mic', song: { id: song.id, t: song.t, a: song.a, y: song.y }, place: `${town}, ${land.replace('United States', 'USA').replace('United Kingdom', 'UK')}`, born, at: [lat, lon] };
   },
 };
-const PLAN = { quick: ['beat', 'pin', 'penny', 'jaw', 'mic'], full: ['beat', 'beat', 'beat', 'pin', 'pin', 'penny', 'penny', 'jaw', 'jaw', 'mic'] };
+const PLAN = { quick: ['beat', 'beat', 'pin', 'penny', 'jaw', 'mic'], full: ['beat', 'beat', 'beat', 'pin', 'pin', 'penny', 'penny', 'jaw', 'jaw', 'mic'] };
 
 // ---------- who gets what ----------
-// right wins the number and wrong loses it. On maps and sizes, the closest half win and the furthest half lose, but nobody loses for being bang on
+// right wins the number and wrong loses it. On maps and sizes, the closest half win (rounded up) and the rest lose, but nobody loses for being bang on
 function judge(q, L, lvl) {
-  const d = {}; if (q.opts) for (const l of L) d[l.p] = l.pick === q.a ? l.stake : -l.stake;
-  else { const n = L.length, h = n === 1 ? 1 : n >> 1; for (const l of L) {
+  const d = {}, lost = l => -(l.risk ?? l.stake); if (q.opts) for (const l of L) d[l.p] = l.pick === q.a ? l.stake : lost(l);
+  else { const n = L.length, h = n + 1 >> 1; for (const l of L) {
     const better = L.filter(x => x.err < l.err - 1e-9).length, worse = L.filter(x => x.err > l.err + 1e-9).length;   // people who tie get treated the same, so a tie across the middle is worth nothing
-    l.bang = q.at ? l.err <= LEVEL[lvl].near : l.err <= Math.log10(1 + LEVEL[lvl].exact); d[l.p] = n - worse <= h || l.bang ? l.stake : better >= n - h ? -l.stake : 0;
+    l.bang = q.at ? l.err <= LEVEL[lvl].near : l.err <= Math.log10(1 + LEVEL[lvl].exact); d[l.p] = n - worse <= h || l.bang ? l.stake : better >= h ? lost(l) : 0;
   } }
   return d;
 }
-// what you can bet on the last one: play it safe, go halves, or enough to win the whole thing
-function stakes(mine, all) { const top = Math.max(...all), high = Math.max(400, mine, mine < top ? top - mine + 50 : 0), r = n => Math.round(n / 50) * 50; return [200, Math.max(250, r(high / 2)), Math.max(300, r(high))]; }
+// what you can win on the last one: play it safe, go halves, or enough to win the whole thing. You can't lose more than you've got, or 400 if you've got less than that
+const risk = (n, mine) => Math.min(n, Math.max(400, mine));
+function stakes(mine, all) { const top = Math.max(...all), high = Math.max(400, mine, mine < top ? top - mine + 50 : 0), r = n => Math.round(n / 50) * 50, o = [200, Math.max(250, r(high / 2)), Math.max(300, r(high))]; if (risk(o[1], mine) === risk(o[2], mine)) o.splice(1, 1); return o; }
 const need = voters => Math.max(2, Math.ceil(voters / 2));   // how many have to spot the Rat to catch them
 
 // ---------- how the computer players think, for practising on your own ----------

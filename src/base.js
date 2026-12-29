@@ -35,20 +35,22 @@ const tint = k => (FACES[k] || FACES.phones)[0];
 const face = (k, mood = 0, cls = '') => { const f = FACES[k] || FACES.phones; return `<svg class="f ${cls}" viewBox="0 0 40 40" aria-hidden="true">${f[1]}<circle cx="20" cy="21" r="15" fill="${f[0]}" stroke="${INK}" stroke-width="2.4"/>${k === 'alien' ? '' : `<circle cx="14.5" cy="20" r="1.9" fill="${INK}"/><circle cx="25.5" cy="20" r="1.9" fill="${INK}"/>`}${f[2]}<path d="${mood > 0 ? 'M14 27.5q6 6.5 12 0z' : mood < 0 ? 'M14.5 31.5q5.5-5.5 11 0' : 'M15.5 29h9'}" fill="${mood > 0 ? '#fff' : 'none'}" stroke="${k === 'beard' ? '#fff' : INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 
 // ---------- sound ----------
-let AC, out, cueing = 0, quiet = Q.has('mute'), loud = false;   // loud: this phone plays the songs. The host's does, and anyone who's not in the room
-const tune = new Audio(); tune.preload = 'auto';
+let AC, out, deck, vol, quiet = Q.has('mute'), loud = false;   // loud: this phone plays the songs. The host's does, and anyone who's not in the room
 const le = n => String.fromCharCode(n & 255, n >> 8 & 255, n >> 16 & 255, n >> 24 & 255);
 const wav = (samples, rate) => 'data:audio/wav;base64,' + btoa('RIFF' + le(36 + samples.length) + 'WAVEfmt ' + le(16) + '\x01\0\x01\0' + le(rate) + le(rate) + '\x01\0\x08\0data' + le(samples.length) + samples);
-const SILENCE = wav('\x80'.repeat(800), 8000);
 const honker = new Audio(wav(Array.from({ length: 4400 }, (_, i) => { const t = i / 11025, f = 330 - 420 * t, p = f * t % 1; return String.fromCharCode(128 + 110 * (p * 2 - 1) * Math.min(1, t * 60) * Math.exp(-t * 5) * (Math.sin(t * 90) > -.6 ? 1 : .5) | 0); }).join(''), 11025));   // a real sound file, so it honks even when a phone's on silent
-let woken;
-function wake() {   // iPhones only play songs later on if this same player has already made a sound during a tap
-  if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); out = AC.createGain(); out.connect(AC.destination); }
-  if (!woken) { honker.muted = true; honker.play().then(() => { honker.pause(); honker.currentTime = 0; honker.muted = false; }).catch(() => { honker.muted = false; }); }
-  if (loud && woken !== 2) { tune.src = SILENCE; tune.play().catch(() => {}); } woken = loud ? 2 : woken || 1;
-  if (AC.state !== 'running') AC.resume(); hush();
+const desk = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); out = AC.createGain(); out.connect(AC.destination); deck = AC.createGain(); vol = AC.createGain(); deck.connect(vol); vol.connect(AC.destination); hush(); } return AC; };   // sound effects go through out. Songs go through deck, then vol
+let woken, hum;
+function wake() {   // phones won't let a page make any noise till somebody's tapped it
+  desk(); if (AC.state !== 'running') AC.resume();
+  if (!woken) { woken = true; honker.muted = true; honker.play().then(() => { honker.pause(); honker.currentTime = 0; honker.muted = false; }).catch(() => { honker.muted = false; }); }
+  if (loud) {   // an iPhone that's switched to silent plays no songs unless you tell it this is what it's for. Old ones can't be told, but they take the hint if something else is playing, so that's a loop of nothing
+    if (navigator.audioSession) { if (navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; }
+    else if (!hum && /iP(hone|ad|od)/.test(navigator.userAgent)) { hum = new Audio(wav('\x80'.repeat(32000), 8000)); hum.loop = true; hum.play().catch(() => { hum = null; }); }
+  }
+  hush();
 }
-function hush() { if (out) out.gain.value = quiet ? 0 : .5; if (!cueing) tune.muted = quiet; const on = loud && !quiet; $('#snd').hidden = !loud; document.body.classList.toggle('loud', loud); $('#snd').setAttribute('aria-pressed', !on); $('#snd').setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on'); }
+function hush() { if (AC) { out.gain.value = quiet ? 0 : .5; vol.gain.value = quiet ? 0 : 1; } const on = loud && !quiet; $('#snd').hidden = !loud; document.body.classList.toggle('loud', loud); $('#snd').setAttribute('aria-pressed', !on); $('#snd').setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on'); }
 function note(a, b, len, type = 'sine', vol = .5, at = 0) {
   if (!AC || !loud) return;
   const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
@@ -65,25 +67,35 @@ const S = {
   poke: () => { note(700, 300, .12, 'square', .2); note(700, 300, .12, 'square', .2, .15); },
   honk: () => { if (!quiet) { honker.currentTime = 0; honker.play().catch(() => {}); } },   // this one's allowed on any phone
 };
-let clipEnd, clipAgain, playing = '';
-function clip(sec, again = 0) {   // the clock on the clip starts when the sound does, not when it's asked for. again: play it once more after this many seconds
-  clearTimeout(clipEnd); clearTimeout(clipAgain); $('#disc')?.classList.add('on');
-  if (!loud || !playing) { clipEnd = setTimeout(() => $('#disc')?.classList.remove('on'), sec * 1000); return; }
-  tune.currentTime = .5; tune.play().then(() => { clearTimeout(clipEnd); clipEnd = setTimeout(hold, sec * 1000); }).catch(() => {});
-  if (again) clipAgain = setTimeout(() => clip(sec), again * 1000);
+// Songs get loaded whole and cut up here, and the sound card does the timing. An ordinary audio player can't start or stop on a split second, and on iPhones it gives the song away while it's loading
+const tracks = new Map();   // a song's link -> the song, ready to play. Only ever keeps two: this one and the next one
+function cue(url) {
+  if (!/^https:\/\//.test(url || '')) return Promise.resolve(false);
+  if (!tracks.has(url)) {
+    tracks.set(url, (async () => {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+      try { const raw = await (await fetch(url, { signal: c.signal })).arrayBuffer(); return await new Promise((ok, no) => desk().decodeAudioData(raw, ok, no)); } catch { tracks.delete(url); return null; } finally { clearTimeout(t); }
+    })()); for (const k of [...tracks.keys()].slice(0, -2)) tracks.delete(k);
+  }
+  return tracks.get(url).then(Boolean);
 }
-function hold() { clearTimeout(clipEnd); if (loud && !cueing) tune.pause(); $('#disc')?.classList.remove('on'); }
-function stop() { clearTimeout(clipAgain); hold(); }
-let cues = 0;
-async function cue(url) {   // get a song ready to play the instant it's needed
-  if (playing === url) return true; if (!/^https:\/\//.test(url || '')) return false;
-  const me = cueing = ++cues; playing = '';
-  const ok = await new Promise(r => {   // iPhones won't fetch a song until it's playing, so play it silently and then stop it
-    const t = setTimeout(() => r(tune.readyState > 1), 9000), end = v => { clearTimeout(t); r(v); };
-    tune.oncanplay = () => end(true); tune.onerror = () => end(false); tune.muted = true; tune.src = url; tune.play().catch(() => {});
-  });
-  if (me !== cues) return false;   // something else has asked for the player since
-  tune.oncanplay = tune.onerror = null; tune.pause(); cueing = 0; tune.muted = quiet; playing = ok ? url : ''; return ok;
+const GAP = .45;   // seconds between a drop and the song. Long enough for the boom to finish and everybody's screen to catch up
+let turn = 0, cuts = [], spins = [];
+function cut(song, at, sec) {   // this many seconds of it, starting half a second in, with the tiniest fade at each end so it doesn't click
+  const s = AC.createBufferSource(), g = AC.createGain(), end = at + Math.min(sec, song.duration - .5); s.buffer = song; s.connect(g); g.connect(deck);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + .008); g.gain.setValueAtTime(1, end - .012); g.gain.linearRampToValueAtTime(0, end); s.start(at, .5, end - at); cuts.push([s, g]);
+}
+async function clip(url, sec, again = 0, gap = GAP) {   // again: play it once more after this many seconds
+  stop(); const me = turn, disc = on => $('#disc')?.classList.toggle('on', on), song = loud && await tracks.get(url); if (me !== turn) return;
+  if (song) {
+    if (AC.state !== 'running') await Promise.race([AC.resume(), sleep(500)]); if (me !== turn || AC.state !== 'running') return;   // not been tapped yet, so it'd only save it all up and play it later
+    cut(song, AC.currentTime + gap, sec); if (again) cut(song, AC.currentTime + gap + again, sec);
+  }
+  for (const t of again ? [gap, gap + again] : [gap]) spins.push(setTimeout(disc, t * 1000, true), setTimeout(disc, (t + sec) * 1000, false));
+}
+function stop() {
+  turn++; for (const t of spins.splice(0)) clearTimeout(t); $('#disc')?.classList.remove('on');
+  for (const [s, g] of cuts.splice(0)) { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .012); try { s.stop(t + .06); } catch {} }
 }
 const LINK = {};   // Apple's song number -> a link to its 30 second preview
 const links = ids => new Promise(done => {

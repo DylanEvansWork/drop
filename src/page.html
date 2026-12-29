@@ -11,11 +11,12 @@
 <style>
 /*CSS*/</style></head>
 <body data-v="card" data-r="beat">
-<header id="bar"><div><b id="where">Drop</b><span id="say" role="status"></span><b id="mine"></b>
+<header id="bar"><div><div id="head"><b id="where">Drop</b><span id="say" role="status"></span></div><b id="mine"></b>
 <button id="snd" hidden aria-pressed="false" aria-label="Turn the sound off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wv" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="mx" d="m17 9 5 6m0-6-5 6"/></svg></button>
 <button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></header>
 <div id="tank"><div id="lv"></div></div>
-<main id="col"><section id="stage"></section><aside id="rail" aria-hidden="true"></aside><div id="cover" hidden></div></main>
+<main id="col"><section id="stage"></section><aside id="rail" aria-hidden="true"></aside></main>
+<div id="cover" hidden></div>
 <p id="off" role="status" hidden></p><p id="side" hidden>Turn your phone round</p>
 <dialog id="sheet"></dialog>
 <script>setTimeout(function(){if(!window.OK)document.getElementById('stage').innerHTML='<h2>This won’t run here</h2><p class="how">Your browser’s too old for Drop. Update your phone if you can, or borrow somebody’s spare.</p>'},4000)</script>
