@@ -94,7 +94,7 @@ class Host {
     for (this.i = from; this.i < this.plan.length && !this.over && !this.dead; this.i++) { try { await this.question(this.plan[this.i]); } catch (e) { console.error(e); } }
     this.playing = false;
   }
-  nextMini() { let l = keep.get('minis') || []; if (!Array.isArray(l) || !l.length || !MINIS.includes(l[0])) l = shuf(MINIS); keep.set('minis', l.slice(1)); return l[0]; }   // they all get a go before any comes round again
+  nextMini() { let l = keep.get('minis') || []; if (!Array.isArray(l) || !l.length || !MINIS.includes(l[0])) l = shuf(MINIS); if (keep.get('newest') !== 'eye') { keep.set('newest', 'eye'); l = ['eye', ...l.filter(x => x !== 'eye')]; } keep.set('minis', l.slice(1)); return l[0]; }   // they all get a go before any comes round again, and a new one jumps the queue
   async ready(v, data) {   // everybody says when they've read it, so nobody gets rushed. The host can go without someone who's wandered off
     this.show(v, data); const t = Date.now(); await this.until(() => this.over || this.everyone() || this.went && (Date.now() - t > 6000 / FAST || !this.here().some(p => p.id === ME.id)));
     if (!this.over) await sleep(350 / FAST);
@@ -186,7 +186,7 @@ class Host {
       if (q.type === 'piano' && l?.ok) st.nerve = -l.err;
     }
     const top = best?.name, head = { beat: () => [q.song.t, `${q.song.a}, ${q.deep ? '' : 'top ten in '}${q.song.y}`], pin: () => [q.place, q.fact], penny: () => [q.a, right === all.length ? 'Everyone got it.' : right ? `${right} out of ${all.length} got it.` : 'Nobody got it.'], jaw: () => [size(q.v, q.u, 3), q.fact], mic: () => [q.place, `${q.song.a} ${q.born ? 'was born here' : 'got together here'}. That was ${q.song.t}.`],
-      goose: () => [`${top} never got honked`, 'Everyone else needs to work on their throwing.'], piano: () => [`${top} held on longest`, 'Nerves of steel, or just slow.'], egg: () => [`${top} makes the best eggs`, 'Going by the timing, anyway.'], rain: () => [`${q.n} ${q.many}`, `${top} was watching properly.`], face: () => [`${top} got there first`, 'Eyes like a hawk.'] }[q.type]();
+      goose: () => [`${top} never got honked`, 'Everyone else needs to work on their throwing.'], piano: () => [`${top} held on longest`, 'Nerves of steel, or just slow.'], egg: () => [`${top} makes the best eggs`, 'Going by the timing, anyway.'], rain: () => [`${q.n} ${q.many}`, `${top} was watching properly.`], face: () => [`${top} got there first`, 'Eyes like a hawk.'], eye: () => [`${top} has the sharpest eyes`, 'The rest of you should’ve gone to the opticians.'] }[q.type]();
     if (!after) this.near = Object.fromEntries(L.filter(l => l.err >= 0).map(l => [l.p, +l.err.toFixed(2)]));
     const v = { type: q.type, x2: q.x2, near: after ? null : this.near, head, d, did, place, at: q.at, pins: q.at && L.map(l => ({ p: l.p, at: l.at })), song: q.song?.id, by: q.by, snd: q.song && this.pre?.snd, rat: this.rat ? 1 : 0, last: !after };
     this.show('reveal', v); if (after) this.next = this.later(after); await this.until(() => this.went || this.over);

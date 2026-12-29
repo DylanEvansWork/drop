@@ -63,6 +63,7 @@ const S = {
   lock: () => note(380, 820, .1, 'triangle', .35),
   join: () => { note(420, 640, .09, 'triangle', .35); note(640, 960, .12, 'triangle', .35, .09); },
   win: () => { note(523, 523, .16, 'triangle', .4); note(784, 784, .32, 'triangle', .4, .13); },
+  drum: (n, gap) => { for (let i = 0; i < n; i++) note(i ? 210 : 250, 70, .16, 'sine', .95, i * gap); },
   lose: () => { note(220, 150, .4, 'sawtooth', .14); },
   poke: () => { note(700, 300, .12, 'square', .2); note(700, 300, .12, 'square', .2, .15); },
   honk: () => { if (!quiet) { honker.currentTime = 0; honker.play().catch(() => {}); } },   // this one's allowed on any phone

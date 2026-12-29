@@ -25,6 +25,7 @@ The songs go by age. Everybody gets a turn at one picked for them: what was out 
 
 And the minigames, all live against each other:
 
+- **Eye Drop**: five quick tests of your eyes and timing. Count the dots, land the goose, cut the pizza, keep the beat, chop the sausage
 - **Goose Drop**: chuck the goose at somebody before it honks
 - **Piano Drop**: stay under the piano as long as you dare
 - **Egg Drop**: tap when the egg hits the pan, except you can't see it

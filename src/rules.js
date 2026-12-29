@@ -49,7 +49,19 @@ const ROUND = {
   egg: { name: 'Egg Drop', kind: 'mini', how: () => ['An egg falls behind the clouds, so you can’t see it.', 'Tap the moment you think it hits the pan.', 'Three eggs, and how far out you were gets added up.'], best: 'Best timing' },
   rain: { name: 'Rain Drop', kind: 'mini', how: () => ['It’s about to rain all sorts of things.', 'Only count the ones it tells you to.', 'Then type in how many you saw.'], best: 'Closest count' },
   face: { name: 'Face Drop', kind: 'mini', how: () => ['A crowd of happy faces, and one’s miserable.', 'Find the miserable one and tap it. Then do four more.', 'Tap a happy one and you’re stuck for two seconds.'], best: 'First to find all five' },
+  eye: { name: 'Eye Drop', kind: 'mini', how: () => ['Five quick tests of your eyes and your timing.', 'You get a mark out of 100% for each. Closer’s better.', 'Your average over all five is what counts.'], best: 'Best average' },
 };
+// The five tests in Eye Drop. tol: how far out gets you 61%. Half that's 88%, and double's 14%. out: how far out an answer is
+const EYE = {
+  dots: { tol: .2, out: (t, v) => Math.abs(v - t.n) / t.n },
+  goose: { tol: .1, out: (t, v) => Math.abs(v - t.land) },
+  pizza: { tol: 10, out: (t, v) => { const d = Math.abs(v - t.deg) % 360; return Math.min(d, 360 - d); } },
+  beat: { tol: .06, out: (t, v) => v },
+  chop: { tol: .05, out: (t, v) => Math.abs(v - t.at) },
+};
+const eyeMark = (t, v) => Number.isFinite(v) ? Math.round(100 * Math.exp(-.5 * (EYE[t.k].out(t, v) / EYE[t.k].tol) ** 2)) : 0;
+const eyeSecs = t => ({ dots: 2 + 12, goose: t.T * t.see + 10, pizza: 12, beat: t.gap * 16 + 3, chop: 10 })[t.k];   // how long you get
+const offBeat = (taps, gap) => { const d = taps.map((t, i) => t - taps[0] - i * gap), mid = [...d].sort((a, b) => a - b)[d.length >> 1]; return d.reduce((n, x) => n + Math.abs(x - mid), 0) / d.length; };   // seconds out, on average. Only the speed counts, not when you came in
 const MINIS = Object.keys(ROUND).filter(k => ROUND[k].kind === 'mini');
 const TIME = { pin: [9, 7, 7, 7, 10], penny: [8, 7, 7, 7, 9], jaw: [5, 5, 5, 5, 5], mic: [7, 7, 7, 7, 7] }, HURRY = 10, TYPE = 12;   // seconds. Once half of you are in, the rest get 10. Once you've buzzed, you've got 12 to type it, and every letter keeps you going a bit longer
 const secs = (q, lvl) => q.type === 'beat' ? LEVEL[lvl].clip.map((c, i) => Math.max(5, c + (i > 3 ? 4 : 3.5))) : TIME[q.type];
@@ -104,6 +116,17 @@ const DEAL = {
   egg({ lvl }) { return { type: 'egg', eggs: shuf([rnd(2, 2.7), rnd(2.7, 3.5), rnd(3.5, 4.4)]).map(t => +t.toFixed(2)), see: [0, .5, .42, .36, .3, .24][lvl] }; },   // see: how much of the fall you get to watch
   rain({ lvl }) { const [a, b] = [0, [8, 14], [11, 19], [15, 26], [20, 34], [26, 44]][lvl], l = shuf(RAIN).slice(0, lvl < 3 ? 3 : 4); return { type: 'rain', of: l.map(x => x[0]), many: l[0][1], n: Math.round(rnd(a, b)), rest: [0, .5, .7, .9, 1.1, 1.3][lvl], fall: [0, 2.8, 2.5, 2.2, 1.9, 1.6][lvl], seed: Math.random() * 1e9 | 0 }; },
   face({ lvl }, home, here) { const l = shuf(here), n = [0, [6, 9, 12, 16, 20], [9, 12, 16, 20, 25], [12, 16, 20, 25, 30], [16, 20, 25, 30, 36], [20, 25, 30, 36, 42]][lvl]; return { type: 'face', boards: n.map((n, i) => ({ n, at: Math.random() * n | 0, f: l[i % l.length].face, who: l[i % l.length].name })) }; },
+};
+DEAL.eye = ({ lvl }) => {
+  const any = (a, b, step, not) => { let x; do x = Math.round(rnd(a, b) / step) * step; while (not.some(n => Math.abs(x - n) < 4)); return x; }, up = rnd(.62, .88), y0 = rnd(.12, .42), wall = lvl > 4, end = wall ? 2 - rnd(.3, .86) : rnd(.5, .94), left = Math.random() < .5;
+  const cut = lvl > 1 ? null : pick([[1 / 3, 'a third'], [1 / 4, 'a quarter'], [1 / 5, 'a fifth'], [2 / 3, 'two thirds'], [3 / 4, 'three quarters'], [2 / 5, 'two fifths']]), pc = any(10, 90, lvl > 2 ? 1 : 5, [50]), part = cut ? cut[0] : pc / 100, right = Math.random() < .5;
+  return { type: 'eye', T: [
+    { k: 'dots', n: Math.round(rnd(...[0, [18, 34], [28, 52], [40, 75], [45, 90], [55, 110]][lvl])), seed: Math.random() * 1e9 | 0, move: +(lvl > 4) },
+    { k: 'goose', y0, up, end, wall: +wall, flip: +left, land: +(left ? 1 - (wall ? 2 - end : end) : wall ? 2 - end : end).toFixed(3), T: rnd(1.6, 2.1), see: [0, .66, .6, .54, .5, .46][lvl], trail: +(lvl < 4) },
+    { k: 'pizza', deg: any(30, 330, [0, 15, 10, 5, 1, 1][lvl], [90, 180, 270]), from: lvl > 3 ? Math.round(rnd(20, 340)) : 0 },
+    { k: 'beat', gap: +rnd(...[0, [.5, .65], [.46, .72], [.42, .8], [.4, .9], [.36, 1]][lvl]).toFixed(3) },
+    { k: 'chop', at: +(right ? 1 - part : part).toFixed(3), say: cut ? cut[1] : pc + '%', right: +right, long: rnd(.62, .86), tilt: lvl > 3 ? pick([-1, 1]) * rnd(8, 20) : 0 },
+  ] };
 };
 const RAIN = [['🍌', 'bananas'], ['🦆', 'ducks'], ['🧦', 'socks'], ['🍩', 'doughnuts'], ['🐟', 'fish'], ['🎈', 'balloons'], ['🥕', 'carrots'], ['🍕', 'slices of pizza'], ['🌵', 'cactuses'], ['👑', 'crowns']];
 // 'mini' gets swapped for a minigame. They all come out once before any comes out again
