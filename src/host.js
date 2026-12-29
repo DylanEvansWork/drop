@@ -4,7 +4,7 @@ let HOST = null;
 class Host {
   constructor({ solo = false, plays = true, saved = null } = {}) {
     Object.assign(this, { solo, plays, since: Date.now(), boot: Math.random().toString(36).slice(2), code: '', m: 1, P: [], out: [], L: [], acts: {}, g: { v: 'wait' }, set: { lvl: 3, full: '', mix: 'mix', rat: 1, slow: '', kids: 1, ...keep.get('opts') }, plan: [], i: 0, games: 0, bells: [], eras: [] });
-    if (saved) Object.assign(this, { code: saved.code, m: saved.m + 1, P: saved.P, out: saved.out, set: saved.set, plan: saved.plan, i: saved.i, victim: null, games: saved.games, plays: saved.plays, resume: saved.on });
+    if (saved) Object.assign(this, { code: saved.code, m: saved.m + 1, P: saved.P, out: saved.out, set: saved.set, plan: saved.plan, i: saved.i, victim: null, games: saved.games, plays: saved.plays, near: saved.near, resume: saved.on });
     if (!saved && plays) this.add(ME.id, ME);
     if (solo) { for (const b of BOTS) this.P.push({ ...this.blank(), ...b, bot: 1, on: 1 }); this.set.rat = ''; }
     this.tick = setInterval(() => this.look(), 1000);
@@ -58,7 +58,7 @@ class Host {
   push() { see(this.state()); if (this.live && !this.due) { const wait = Math.max(0, 110 - (Date.now() - (this.sent || 0))); this.due = setTimeout(() => this.sendNow(), wait); } }
   sendNow() { clearTimeout(this.due); this.due = 0; this.sent = Date.now(); this.room?.send(this.state()); }
   show(v, data = {}) { this.m++; this.acts = {}; for (const p of this.P) p.z = 0; this.went = false; this.g = { v, ...data }; this.push(); this.save(); }
-  save() { if (this.live) keep.set('host', { t: Date.now(), code: this.code, m: this.m, P: this.P, out: this.out, set: this.set, plan: this.plan, i: this.i + (/reveal|vote|ratted/.test(this.g.v) ? 1 : 0), games: this.games, plays: this.plays, on: this.playing }); }
+  save() { if (this.live) keep.set('host', { t: Date.now(), code: this.code, m: this.m, P: this.P, out: this.out, set: this.set, plan: this.plan, i: this.i + (/reveal|vote|ratted/.test(this.g.v) ? 1 : 0), games: this.games, plays: this.plays, near: this.near, on: this.playing }); }
 
   // ----- waiting for people -----
   ring() { for (const b of this.bells.splice(0)) b(); }
@@ -85,7 +85,7 @@ class Host {
   async lobby() { this.playing = false; this.plan = []; this.i = 0; this.pre = null; this.show('lobby'); await this.until(() => this.started); this.started = false; }
   async game(from) {
     if (!from) {
-      this.games++; this.victim = null; this.rats = []; this.eras = []; const now = YOUNG();
+      this.games++; this.victim = this.near = null; this.rats = []; this.eras = []; const now = YOUNG();
       for (const p of this.P) { p.st = { in: 0, first: 0, chick: 0, hit: 0 }; p.score = this.set.kids && !this.solo && p.era >= now ? (this.set.full ? 400 : 250) : 0; }
       this.P = this.P.filter(p => p.on || Date.now() - p.seen < 6e5); this.plan = (this.set.full ? PLAN.full : PLAN.quick).map(type => ({ type }));
       if (this.set.rat && this.here().length > 2) for (const k of shuf(this.plan.map((x, i) => i).filter(i => i && this.plan[i].type !== 'mic')).slice(0, this.set.full ? 2 : 1)) this.plan[k].rat = 1;
@@ -158,7 +158,8 @@ class Host {
       if (!l) { if (p.on) st.chick++; } else { st.in++; if (!l.s && q.type !== 'mic') st.first++; if (q.at) { const w = q.place.split(',')[0]; if (st.best === undefined || l.err < st.best) { st.best = l.err; st.bestAt = w; } if (st.worst === undefined || l.err > st.worst) { st.worst = l.err; st.worstAt = w; } } if (q.bets && d[p.id] < 0) st.blew = -d[p.id]; }
     }
     const head = { beat: () => [q.song.t, `${q.song.a}, ${q.deep ? '' : 'top ten in '}${q.song.y}`], pin: () => [q.place, q.fact], penny: () => [q.a, right === all.length ? 'Everyone got it.' : right ? `${right} out of ${all.length} got it.` : 'Nobody got it.'], jaw: () => [size(q.v, q.u, 3), q.fact], mic: () => [q.place, `${q.song.a} ${q.born ? 'was born here' : 'got together here'}. That was ${q.song.t}.`] }[q.type]();
-    const v = { type: q.type, head, d, did, at: q.at, pins: q.at && L.map(l => ({ p: l.p, at: l.at })), song: q.song?.id, by: q.by, snd: q.song && this.pre?.snd, rat: this.rat ? 1 : 0, last: !after };
+    if (!after) this.near = Object.fromEntries(L.filter(l => l.err >= 0).map(l => [l.p, +l.err.toFixed(2)]));
+    const v = { type: q.type, near: after ? null : this.near, head, d, did, at: q.at, pins: q.at && L.map(l => ({ p: l.p, at: l.at })), song: q.song?.id, by: q.by, snd: q.song && this.pre?.snd, rat: this.rat ? 1 : 0, last: !after };
     this.show('reveal', v); if (after) this.next = this.later(after); await this.until(() => this.went || this.over);
   }
   later(step) { const n = { lvl: this.set.lvl, q: this.want = this.deal(step) }; n.got = this.fetch(n.q); return n; }   // the next one loads while everyone's arguing about this one
@@ -188,8 +189,8 @@ class Host {
     this.rat = null; this.show('ratted', { who: rat.id, spot, voters: votes.length, caught, d, last: this.i === this.plan.length - 1 }); await this.until(() => this.went || this.over);
   }
   async finish() {
-    if (this.dead) return; this.next = null; if (this.over) { this.over = false; return; } const r = this.here().sort((a, b) => b.score - a.score); if (!r.length) return; r[0].w++;
-    this.show('end', { awards: awards(r) }); await this.until(() => this.went || this.again || this.over); this.over = false;
+    if (this.dead) return; this.next = null; if (this.over) { this.over = false; return; } const r = ranked(this.here(), this.near); if (!r.length) return; for (const p of champs(r, this.near)) p.w++;
+    this.show('end', { awards: awards(r), near: this.near }); await this.until(() => this.went || this.again || this.over); this.over = false;
   }
   kick(id) { this.P = this.P.filter(p => p.id !== id); this.out.push(id); this.push(); this.ring(); }
   change(k, v) { this.set[k] = v; this.remember(); this.push(); }

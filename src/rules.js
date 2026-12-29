@@ -77,6 +77,8 @@ function judge(q, L, lvl) {
 // what you can win on the last one: play it safe, go halves, or enough to win the whole thing. You can't lose more than you've got, or 400 if you've got less than that
 const risk = (n, mine) => Math.min(n, Math.max(400, mine));
 function stakes(mine, all) { const top = Math.max(...all), high = Math.max(400, mine, mine < top ? top - mine + 50 : 0), r = n => Math.round(n / 50) * 50, o = [200, Math.max(250, r(high / 2)), Math.max(300, r(high))]; if (risk(o[1], mine) === risk(o[2], mine)) o.splice(1, 1); return o; }
+// level on points? The closer pin on the last question takes it. If there's nothing between them it's a draw
+const offBy = (near, p) => near?.[p.id] ?? 1e9, ranked = (P, near) => [...P].sort((a, b) => b.score - a.score || offBy(near, a) - offBy(near, b)), champs = (r, near) => r.filter(p => p.score === r[0].score && offBy(near, p) === offBy(near, r[0]));
 const need = voters => Math.max(2, Math.ceil(voters / 2));   // how many have to spot the Rat to catch them
 
 // ---------- how the computer players think, for practising on your own ----------

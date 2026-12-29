@@ -159,7 +159,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:0.375rem}legend{font:400 1
 #enter{display:grid;gap:0.375rem;margin-top:auto}#enter label{font:400 1.375rem/1 var(--show)}#enter div{display:grid;grid-template-columns:1fr auto;gap:0.5rem}#code{width:100%;height:3.75rem;border:2.5px solid var(--ink);border-radius:1rem;background:#fff;text-align:center;font:700 2rem/1 Rubik,sans-serif;letter-spacing:.14em;text-transform:uppercase}#enter .b{width:auto;padding-inline:1.25rem;font-size:1.1875rem}
 
 /* small phones, or big writing on normal ones */
-[data-h=mid] .pic{width:min(36vw,9.375rem)}[data-h=mid] h1{font-size:min(26vw,14dvh)}[data-h=mid] .row{padding-block:2px 3px;grid-template-columns:2rem 1fr auto auto}[data-h=mid] .row .f{width:2rem}[data-h=mid] .res p{font-size:0.9375rem}[data-h=mid] .res~.map{min-height:7rem}[data-h=mid] .pic:has(~.rules){width:min(28vw,15dvh)}[data-h=mid][data-v=home] .how{font-size:1.0625rem}
+[data-h=mid] .pic{width:min(36vw,9.375rem)}[data-h=mid] h1{font-size:min(26vw,14dvh)}[data-h=mid] .row{padding-block:2px 3px;grid-template-columns:2rem 1fr auto auto}[data-h=mid] .row .f{width:2rem}[data-h=mid] .res p{font-size:0.9375rem}[data-h=mid] .res~.map{min-height:7rem}[data-h=mid] .pic:has(~.rules){width:min(28vw,15dvh)}[data-h=mid] .pic:has(~.hit){width:min(30vw,17dvh)}[data-h=mid][data-v=home] .how{font-size:1.0625rem}
 [data-h=short] #stage{gap:0.5rem;top:0.625rem}[data-h=short][data-v=card] #stage{top:0.25rem;padding-top:0.4375rem}[data-h=short][data-v=card] .map{min-height:6rem;flex-basis:6rem}[data-h=short] h2{font-size:1.5625rem}[data-h=short] .pic{width:min(32vw,21dvh)}[data-h=short] .how{font-size:1.0625rem}[data-h=short] .b{min-height:2.875rem;padding-block:0.3125rem}[data-h=short] .opts{gap:0.375rem}[data-h=short] .clues li{padding:0.375rem 0.75rem}[data-h=short] .clues li:last-child{font-size:1.0625rem;padding:0.5rem 0.75rem}
 [data-h=short] .disc{width:min(100%,12.25rem,20dvh)}[data-h=short] .disc span{inset:28%;font-size:1.125rem}[data-h=short] .disc span small{font-size:0.625rem}[data-h=short] .big br{display:none}[data-h=short] .big{font-size:min(13.500vw,11dvh)}[data-h=short] .peek .pic{width:min(26vw,16dvh)}[data-h=short] .hit{padding-block:0.375rem;grid-template-columns:2.625rem 1fr}[data-h=short] .hit .f{width:2.625rem}[data-h=short] .mid .disc{width:6.875rem}[data-h=short] .row{padding-block:1px 2px;grid-template-columns:1.875rem 1fr auto auto;font-size:1rem}[data-h=short] .row .f{width:1.875rem}[data-h=short] .row small{font-size:0.8125rem}[data-h=short] .rows{gap:0.25rem}[data-h=short] .row.me{bottom:4.25rem}[data-h=short] .res p{font-size:0.9375rem}[data-h=short] .ans{font-size:1.4375rem;margin-bottom:3px}[data-h=short] .stamp{font-size:1.5625rem;padding:0.4375rem 0.5625rem}[data-h=short] .who .f{width:1.5rem}[data-h=short] .who{margin-top:0}[data-h=short] .pic:has(~.rules),[data-h=short] .pic:has(~.hit){width:min(24vw,14dvh)}[data-h=short] .opts .b{font-size:1rem;line-height:1.15;padding-block:0.25rem}[data-h=short] .opts .b small{font-size:0.8125rem}[data-h=short] .deck.big1{min-height:0}.full .deck{display:none}[data-h=short] .emo{font-size:min(3.25rem,9dvh)}[data-h=short] .read b{font-size:2.375rem}[data-h=short] .slide,[data-h=short] .slide input{height:3.25rem}[data-h=short] .res~.map{min-height:5.25rem;flex-basis:5.25rem}[data-h=short] .rules{padding:0.5625rem 0.75rem;font-size:0.9375rem}[data-h=short] .ask{font-size:1.125rem}[data-h=short] h1{font-size:min(22vw,13dvh);margin:0 0 .16em -3px}[data-h=short][data-v=home] .how{font-size:0.9375rem}[data-h=short] #cover h2{font-size:4rem}[data-h=short] .qr{width:6.5rem;height:6.5rem}[data-h=short] .deck{flex-basis:14dvh;min-height:3.75rem}[data-h=short] .shot{flex-basis:27dvh;min-height:6.25rem}[data-h=short] .podium{flex-basis:10.625rem}[data-h=short] .peek,[data-h=short] .secret{min-height:11.25rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bits{display:none}}
@@ -465,6 +465,8 @@ function judge(q, L, lvl) {
 // what you can win on the last one: play it safe, go halves, or enough to win the whole thing. You can't lose more than you've got, or 400 if you've got less than that
 const risk = (n, mine) => Math.min(n, Math.max(400, mine));
 function stakes(mine, all) { const top = Math.max(...all), high = Math.max(400, mine, mine < top ? top - mine + 50 : 0), r = n => Math.round(n / 50) * 50, o = [200, Math.max(250, r(high / 2)), Math.max(300, r(high))]; if (risk(o[1], mine) === risk(o[2], mine)) o.splice(1, 1); return o; }
+// level on points? The closer pin on the last question takes it. If there's nothing between them it's a draw
+const offBy = (near, p) => near?.[p.id] ?? 1e9, ranked = (P, near) => [...P].sort((a, b) => b.score - a.score || offBy(near, a) - offBy(near, b)), champs = (r, near) => r.filter(p => p.score === r[0].score && offBy(near, p) === offBy(near, r[0]));
 const need = voters => Math.max(2, Math.ceil(voters / 2));   // how many have to spot the Rat to catch them
 
 // ---------- how the computer players think, for practising on your own ----------
@@ -499,7 +501,7 @@ let HOST = null;
 class Host {
   constructor({ solo = false, plays = true, saved = null } = {}) {
     Object.assign(this, { solo, plays, since: Date.now(), boot: Math.random().toString(36).slice(2), code: '', m: 1, P: [], out: [], L: [], acts: {}, g: { v: 'wait' }, set: { lvl: 3, full: '', mix: 'mix', rat: 1, slow: '', kids: 1, ...keep.get('opts') }, plan: [], i: 0, games: 0, bells: [], eras: [] });
-    if (saved) Object.assign(this, { code: saved.code, m: saved.m + 1, P: saved.P, out: saved.out, set: saved.set, plan: saved.plan, i: saved.i, victim: null, games: saved.games, plays: saved.plays, resume: saved.on });
+    if (saved) Object.assign(this, { code: saved.code, m: saved.m + 1, P: saved.P, out: saved.out, set: saved.set, plan: saved.plan, i: saved.i, victim: null, games: saved.games, plays: saved.plays, near: saved.near, resume: saved.on });
     if (!saved && plays) this.add(ME.id, ME);
     if (solo) { for (const b of BOTS) this.P.push({ ...this.blank(), ...b, bot: 1, on: 1 }); this.set.rat = ''; }
     this.tick = setInterval(() => this.look(), 1000);
@@ -553,7 +555,7 @@ class Host {
   push() { see(this.state()); if (this.live && !this.due) { const wait = Math.max(0, 110 - (Date.now() - (this.sent || 0))); this.due = setTimeout(() => this.sendNow(), wait); } }
   sendNow() { clearTimeout(this.due); this.due = 0; this.sent = Date.now(); this.room?.send(this.state()); }
   show(v, data = {}) { this.m++; this.acts = {}; for (const p of this.P) p.z = 0; this.went = false; this.g = { v, ...data }; this.push(); this.save(); }
-  save() { if (this.live) keep.set('host', { t: Date.now(), code: this.code, m: this.m, P: this.P, out: this.out, set: this.set, plan: this.plan, i: this.i + (/reveal|vote|ratted/.test(this.g.v) ? 1 : 0), games: this.games, plays: this.plays, on: this.playing }); }
+  save() { if (this.live) keep.set('host', { t: Date.now(), code: this.code, m: this.m, P: this.P, out: this.out, set: this.set, plan: this.plan, i: this.i + (/reveal|vote|ratted/.test(this.g.v) ? 1 : 0), games: this.games, plays: this.plays, near: this.near, on: this.playing }); }
 
   // ----- waiting for people -----
   ring() { for (const b of this.bells.splice(0)) b(); }
@@ -580,7 +582,7 @@ class Host {
   async lobby() { this.playing = false; this.plan = []; this.i = 0; this.pre = null; this.show('lobby'); await this.until(() => this.started); this.started = false; }
   async game(from) {
     if (!from) {
-      this.games++; this.victim = null; this.rats = []; this.eras = []; const now = YOUNG();
+      this.games++; this.victim = this.near = null; this.rats = []; this.eras = []; const now = YOUNG();
       for (const p of this.P) { p.st = { in: 0, first: 0, chick: 0, hit: 0 }; p.score = this.set.kids && !this.solo && p.era >= now ? (this.set.full ? 400 : 250) : 0; }
       this.P = this.P.filter(p => p.on || Date.now() - p.seen < 6e5); this.plan = (this.set.full ? PLAN.full : PLAN.quick).map(type => ({ type }));
       if (this.set.rat && this.here().length > 2) for (const k of shuf(this.plan.map((x, i) => i).filter(i => i && this.plan[i].type !== 'mic')).slice(0, this.set.full ? 2 : 1)) this.plan[k].rat = 1;
@@ -653,7 +655,8 @@ class Host {
       if (!l) { if (p.on) st.chick++; } else { st.in++; if (!l.s && q.type !== 'mic') st.first++; if (q.at) { const w = q.place.split(',')[0]; if (st.best === undefined || l.err < st.best) { st.best = l.err; st.bestAt = w; } if (st.worst === undefined || l.err > st.worst) { st.worst = l.err; st.worstAt = w; } } if (q.bets && d[p.id] < 0) st.blew = -d[p.id]; }
     }
     const head = { beat: () => [q.song.t, `${q.song.a}, ${q.deep ? '' : 'top ten in '}${q.song.y}`], pin: () => [q.place, q.fact], penny: () => [q.a, right === all.length ? 'Everyone got it.' : right ? `${right} out of ${all.length} got it.` : 'Nobody got it.'], jaw: () => [size(q.v, q.u, 3), q.fact], mic: () => [q.place, `${q.song.a} ${q.born ? 'was born here' : 'got together here'}. That was ${q.song.t}.`] }[q.type]();
-    const v = { type: q.type, head, d, did, at: q.at, pins: q.at && L.map(l => ({ p: l.p, at: l.at })), song: q.song?.id, by: q.by, snd: q.song && this.pre?.snd, rat: this.rat ? 1 : 0, last: !after };
+    if (!after) this.near = Object.fromEntries(L.filter(l => l.err >= 0).map(l => [l.p, +l.err.toFixed(2)]));
+    const v = { type: q.type, near: after ? null : this.near, head, d, did, at: q.at, pins: q.at && L.map(l => ({ p: l.p, at: l.at })), song: q.song?.id, by: q.by, snd: q.song && this.pre?.snd, rat: this.rat ? 1 : 0, last: !after };
     this.show('reveal', v); if (after) this.next = this.later(after); await this.until(() => this.went || this.over);
   }
   later(step) { const n = { lvl: this.set.lvl, q: this.want = this.deal(step) }; n.got = this.fetch(n.q); return n; }   // the next one loads while everyone's arguing about this one
@@ -683,8 +686,8 @@ class Host {
     this.rat = null; this.show('ratted', { who: rat.id, spot, voters: votes.length, caught, d, last: this.i === this.plan.length - 1 }); await this.until(() => this.went || this.over);
   }
   async finish() {
-    if (this.dead) return; this.next = null; if (this.over) { this.over = false; return; } const r = this.here().sort((a, b) => b.score - a.score); if (!r.length) return; r[0].w++;
-    this.show('end', { awards: awards(r) }); await this.until(() => this.went || this.again || this.over); this.over = false;
+    if (this.dead) return; this.next = null; if (this.over) { this.over = false; return; } const r = ranked(this.here(), this.near); if (!r.length) return; for (const p of champs(r, this.near)) p.w++;
+    this.show('end', { awards: awards(r), near: this.near }); await this.until(() => this.went || this.again || this.over); this.over = false;
   }
   kick(id) { this.P = this.P.filter(p => p.id !== id); this.out.push(id); this.push(); this.ring(); }
   change(k, v) { this.set[k] = v; this.remember(); this.push(); }
@@ -988,7 +991,7 @@ const VIEW = {
     card(`<h2 class="big">${me ? 'It was you' : `It was ${named(o.who)}`}</h2><div class="one">${face(who(o.who)?.face, o.caught ? -1 : 1)}</div><p class="how"><b>${o.caught ? `Caught. ${me ? 'You lose' : `${named(o.who)} loses`} 500.` : `Got away with it. ${me ? 'You keep' : `${named(o.who)} keeps`} the lot.`}</b> ${n ? `${list([...spot ? ['You'] : [], ...o.spot.filter(id => id !== ME.id).map(named)])} spotted it and get${n > 1 || spot ? '' : 's'} 200${n > 1 ? ' each' : ''}.` : 'Nobody spotted it.'}</p>${foot('Next')}`); if (spot || me && !o.caught) confetti(40);
   },
   reveal(o, was) {
-    const n = o.d[ME.id] || 0, me = you(), order = o.P.filter(p => p.id in o.did).sort((a, b) => b.score - a.score), old = p => p.score - (o.d[p.id] || 0), before = [...order].sort((a, b) => old(b) - old(a)), live = was?.v === 'play' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const n = o.d[ME.id] || 0, me = you(), order = ranked(o.P.filter(p => p.id in o.did), o.near), old = p => p.score - (o.d[p.id] || 0), before = [...order].sort((a, b) => old(b) - old(a)), live = was?.v === 'play' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
     colour(o.type); bar(ROUND[o.type].name, at(o)); Object.values(o.d).some(x => x > 0) ? S.win() : S.lose();
     card(`<div class="top res"><div><h2 class="ans${o.head[0].length > 16 ? ' long' : ''}">${o.head[0]}</h2><p>${o.head[1]}</p></div>${me ? `<b class="stamp ${n > 0 ? 'up' : n < 0 ? 'dn' : ''}">${n ? plus(n) : 0}</b>` : ''}</div>${o.at ? '<div class="map" id="map"></div>' : ''}
       <div class="rows">${order.map(p => { const x = o.d[p.id]; return `<div class="row${p.id === ME.id ? ' me' : ''}">${face(p.face, Math.sign(x || 0))}<b>${p.name}</b><i class="${x > 0 ? 'up' : x < 0 ? 'dn' : ''}">${x ? plus(x) : ''}</i><u>${money(live ? old(p) : p.score)}</u><small>${o.did[p.id]}</small></div>`; }).join('')}</div>
@@ -1004,9 +1007,9 @@ const VIEW = {
     if (o.snd) later(() => clip(o.snd, 28), 200);
   },
   end(o) {
-    const r = o.P.filter(p => p.on).sort((a, b) => b.score - a.score), pos = r.findIndex(p => p.id === ME.id), top = r.slice(0, 3), hi = Math.max(1, r[0].score), lo = Math.min(0, ...top.map(p => p.score)), wins = r[0].w > 1 ? ` That’s ${r[0].w} wins tonight.` : '';
-    colour('penny'); bar('Drop'); S.win(); const line = pos < 0 ? '' : !pos ? 'Screenshot it before they ask for a rematch.' : pos === r.length - 1 ? 'You came last. Somebody had to.' : pos === 1 ? 'You came second. First of the losers.' : `You came ${pos + 1}${['', '', 'rd'][pos] || 'th'}.`;
-    card(`<div class="won"><h2 class="big">${!pos ? 'You win' : `${r[0].name} wins`}</h2><p class="how">${line}${wins}</p></div><div class="podium n${top.length}">${top.map((p, i) => `<div class="p${i + 1}">${face(p.face, i ? 0 : 1)}<span>${p.name}</span><i style="--c:${tint(p.face)};--h:${.3 + .7 * (p.score - lo) / (hi - lo || 1)}">${money(p.score)}</i></div>`).join('')}</div>
+    const r = ranked(o.P.filter(p => p.on), o.near), ch = champs(r, o.near), draw = ch.length > 1, level = !draw && r[1]?.score === r[0].score, pos = r.findIndex(p => p.id === ME.id), mine = ch.some(p => p.id === ME.id), top = r.slice(0, 3), hi = Math.max(1, r[0].score), lo = Math.min(0, ...top.map(p => p.score)), wins = r[0].w > 1 && !draw ? ` That’s ${r[0].w} wins ${pos ? `for ${r[0].name} ` : ''}tonight.` : '';
+    colour('penny'); bar('Drop'); S.win(); const line = mine && draw ? '' : level && !pos ? `Level with ${r[1].name}, but your last pin was closer.` : level && pos > 0 && r[pos].score === r[0].score ? `You were level, but ${r[0].name}’s last pin was closer. Gutting.` : pos < 0 ? '' : !pos ? 'Screenshot it before they ask for a rematch.' : pos === r.length - 1 ? 'You came last. Somebody had to.' : pos === 1 ? 'You came second. First of the losers.' : `You came ${pos + 1}${['', '', 'rd'][pos] || 'th'}.`, why = draw ? `${list([...mine ? ['You'] : [], ...ch.filter(p => p.id !== ME.id).map(p => p.name)])} are dead level. Rematch, obviously. ` : level && (pos < 0 || r[pos].score < r[0].score) ? `${r[0].name} and ${r[1].name} were level, so the closer last pin took it. ` : '';
+    card(`<div class="won"><h2 class="big">${draw ? 'It’s a draw' : !pos ? 'You win' : `${r[0].name} wins`}</h2><p class="how">${why}${line}${wins}</p></div><div class="podium n${top.length}">${top.map((p, i) => `<div class="p${i + 1}">${face(p.face, +ch.includes(p))}<span>${p.name}</span><i style="--c:${tint(p.face)};--h:${.3 + .7 * (p.score - lo) / (hi - lo || 1)}">${money(p.score)}</i></div>`).join('')}</div>
       ${r.length > 3 ? `<div class="rows">${r.slice(3).map((p, i) => `<div class="row lone${p.id === ME.id ? ' me' : ''}">${face(p.face, -1)}<b>${i + 4}. ${p.name}</b><i></i><u>${money(p.score)}</u></div>`).join('')}</div>` : ''}
       ${o.awards.length ? `<div class="awards">${o.awards.map(a => `<div>${face(who(a.p)?.face, 1)}<p><b>${a.t}: ${named(a.p) === 'you' ? 'you' : named(a.p)}</b>${a.x}</p></div>`).join('')}</div>` : ''}
       ${HOST ? '<div class="foot pair"><button class="b" id="lob">Settings</button><button class="b main" id="again">Play again</button></div>' : foot('Play again')}`);
