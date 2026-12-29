@@ -27,15 +27,14 @@ songs = json.loads(read("songs.json"))
 data = f"""const PLACES = {js(places)};
 const PENNY = {js(trivia)};
 const JAW = {js(sizes)};
-// the songs: year since 1900, title, artist, Apple's number for it, how famous (1 to 9), niche or not
-const SONGS = {js(songs["rows"])}.split('\\n').map(r => {{ const [y, t, a, id, f, deep] = r.split('\\t'); return {{ y: 1900 + +y, t, a, id: parseInt(id, 36), f: +f, deep: deep === '1' }}; }});
-const LAST = Math.max(...SONGS.map(s => s.y)) - 1;
+// the songs: year since 1900, title, artist, Apple's number for it, how big it was then (1 to 9), niche or not, then two digits: how much it's still played, and how well it's lasted next to others from back then
+const SONGS = {js(songs["rows"])}.split('\\n').map(r => {{ const [y, t, a, id, f, deep, e] = r.split('\\t'); return {{ y: 1900 + +y, t, a, id: parseInt(id, 36), f: +f, deep: deep === '1', e: +e[0], l: +e[1] }}; }});
 const HOMES = {js(songs["home"])};   // where singers are from: town, country, map position, born there or got together there"""
 
 rem = lambda m: m[0] if float(m[1]) < 4 else f"{float(m[1]) / 16:g}rem"   # so everything scales together
 css = re.sub(r"(?<![\w.#-])(\d*\.?\d+)px", rem, read("style.css"))
 css = re.sub(r"-(\d*\.?\d+)px", lambda m: m[0] if float(m[1]) < 4 else f"-{float(m[1]) / 16:g}rem", css)
-code = "\n".join(read(n) for n in ("base.js", "net.js", "rules.js", "host.js", "view.js"))
+code = "\n".join(read(n) for n in ("base.js", "net.js", "rules.js", "host.js", "mini.js", "view.js"))
 page = read("page.html").replace("/*CSS*/", css).replace("/*JS*/", data + "\n\n" + code)
 (here / "index.html").write_text(page)
 print(f"index.html: {len(page.encode()) // 1024} KB, {len(songs['rows'].splitlines())} songs, {len(places)} places, {len(trivia)} trivia, {len(sizes)} sizes")

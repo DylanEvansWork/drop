@@ -3,19 +3,19 @@
 let HOST = null;
 class Host {
   constructor({ solo = false, plays = true, saved = null } = {}) {
-    Object.assign(this, { solo, plays, since: Date.now(), boot: Math.random().toString(36).slice(2), code: '', m: 1, P: [], out: [], L: [], acts: {}, g: { v: 'wait' }, set: { lvl: 3, full: '', mix: 'mix', rat: 1, slow: '', kids: 1, ...keep.get('opts') }, plan: [], i: 0, games: 0, bells: [], eras: [] });
+    Object.assign(this, { solo, plays, since: Date.now(), boot: Math.random().toString(36).slice(2), code: '', m: 1, P: [], out: [], L: [], acts: {}, g: { v: 'wait' }, set: { lvl: 3, full: '', mix: 'mix', rat: 1, slow: '', kids: 1, ...keep.get('opts') }, plan: [], i: 0, games: 0, bells: [] });
     if (saved) Object.assign(this, { code: saved.code, m: saved.m + 1, P: saved.P, out: saved.out, set: saved.set, plan: saved.plan, i: saved.i, victim: null, games: saved.games, plays: saved.plays, near: saved.near, resume: saved.on });
     if (!saved && plays) this.add(ME.id, ME);
     if (solo) { for (const b of BOTS) this.P.push({ ...this.blank(), ...b, bot: 1, on: 1 }); this.set.rat = ''; }
     this.tick = setInterval(() => this.look(), 1000);
   }
-  blank() { return { score: 0, on: 1, w: 0, b: 0, a: 0, homes: 0, seen: Date.now(), st: {} }; }
+  blank() { return { score: 0, on: 1, w: 0, b: 0, a: 0, seen: Date.now(), st: {} }; }
 
   // ----- finding a code nobody's using, and listening -----
   async open() {
     for (let k = 0; k < 6; k++) {
       this.code ||= pick(WORDS); let taken = false; const mine = this.code;
-      const room = new Room(mine, 'host', (o, from) => { if (from === 'player') return this.hear(o); if (o.id !== ME.id) taken = true; else if (o.boot && o.since > this.since && this.live) this.gone('You’ve got this game open somewhere else, so it’s carrying on there.'); }, up => { offlineSay(!up && this.live); });
+      const room = new Room(mine, 'host', (o, from) => { if (from === 'player') { if (!this.live && /^new/.test(o.id) && o.id !== 'new' + this.boot) taken = true; return this.hear(o); } if (o.id !== ME.id) taken = true; else if (o.boot && o.since > this.since && this.live) this.gone('You’ve got this game open somewhere else, so it’s carrying on there.'); }, up => { offlineSay(!up && this.live); });
       this.room = room; await room.ready; const t = Date.now(); while (!room.up && Date.now() - t < 9000) await sleep(80);
       if (!room.up) { room.close(); return false; }
       for (let i = 0; i < 4 && !taken; i++) { room.send({ id: 'new' + this.boot, hi: 1 }, 'player'); await sleep(350); }   // is anyone already hosting with this word?
@@ -54,17 +54,17 @@ class Host {
   here() { return this.P.filter(p => p.on); }
 
   // ----- telling everyone -----
-  state() { return { id: ME.id, boot: this.boot, since: this.since, code: this.code, m: this.m, i: this.i, of: this.plan.length, set: this.set, solo: +this.solo, pre: this.pre, out: this.out, in: Object.keys(this.acts), P: this.P.map(({ id, name, face, score, on, w, b, a, z, bot }) => ({ id, name, face, score, on, w, b, a, z, bot })), ...this.g, L: this.L.map(l => ({ p: l.p, s: l.s, o: l.open ? 1 : 0 })) }; }
+  state() { return { id: ME.id, boot: this.boot, since: this.since, code: this.code, m: this.m, i: this.i, of: this.plan.length, set: this.set, solo: +this.solo, pre: this.pre, out: this.out, in: Object.keys(this.acts), P: this.P.map(({ id, name, face, score, on, w, b, a, z, bot }) => ({ id, name, face, score, on, w, b, a, z, bot })), ...this.g, L: this.L.map(l => ({ p: l.p, s: l.s, o: +!!l.open, k: +(l.ok === true), n: l.no, z: l.pass })) }; }   // o: typing it in. k: got it. n: the last number they got it wrong on. z: the last one they passed on
   push() { see(this.state()); if (this.live && !this.due) { const wait = Math.max(0, 110 - (Date.now() - (this.sent || 0))); this.due = setTimeout(() => this.sendNow(), wait); } }
   sendNow() { clearTimeout(this.due); this.due = 0; this.sent = Date.now(); this.room?.send(this.state()); }
   show(v, data = {}) { this.m++; this.acts = {}; for (const p of this.P) p.z = 0; this.went = false; this.g = { v, ...data }; this.push(); this.save(); }
-  save() { if (this.live) keep.set('host', { t: Date.now(), code: this.code, m: this.m, P: this.P, out: this.out, set: this.set, plan: this.plan, i: this.i + (/reveal|vote|ratted/.test(this.g.v) ? 1 : 0), games: this.games, plays: this.plays, near: this.near, on: this.playing }); }
+  save() { if (this.live) keep.set('host', { t: Date.now(), code: this.code, m: this.m, P: this.P, out: this.out, set: this.set, plan: this.plan, i: this.i + (/reveal|vote|ratted|table/.test(this.g.v) ? 1 : 0), games: this.games, plays: this.plays, near: this.near, on: this.playing }); }
 
   // ----- waiting for people -----
   ring() { for (const b of this.bells.splice(0)) b(); }
   async until(done, ms = Infinity, clock = false, each) {   // time stands still if this phone goes to sleep
     let left = ms / FAST, last = performance.now();
-    while (!this.dead && !done()) { if (left <= 0) return false; await Promise.race([new Promise(r => this.bells.push(r)), sleep(clamp(left, 5, each ? 80 : 200))]); const now = performance.now(); if (!this.live || this.room.up) left -= Math.min(now - last, 500) * (this.hurry?.() ? 3 : 1); last = now; if (clock) this.g.left = Math.max(0, left); each?.(left); }
+    while (!this.dead && !done()) { if (left <= 0) return false; await Promise.race([new Promise(r => this.bells.push(r)), sleep(clamp(left, 5, each ? 80 : 200))]); const now = performance.now(); if (!this.live || this.room.up) left -= Math.min(now - last, 500) * (this.hurry?.() ? 3 : 1); last = now; if (clock) this.g.left = Math.max(0, left); left = each?.(left) ?? left; }
     return !this.dead;
   }
   go() { this.went = true; this.ring(); }   // the host tapped Next
@@ -72,7 +72,7 @@ class Host {
   take(p, a) {   // somebody did something
     if (a.k === 'boing') { p.b++; return; } if (a.m !== this.m) return;
     if (a.k === 'allez') { p.z = clamp(a.n | 0, 1, 99); if (this.g.v !== 'play') S.poke(); return; }   // shouting at whoever's holding everyone up
-    if (a.k === 'lock') this.lock(p, a); else if (!this.acts[p.id]) this.acts[p.id] = a;
+    if (/^(lock|buzz|say|pass)$/.test(a.k) && this.g.v === 'play') this.lock(p, a); else if (this.hands) this.hands(p, a); else if (!this.acts[p.id]) this.acts[p.id] = a;
     this.ring();
   }
   mine(k, x) { const p = this.P.find(p => p.id === ME.id); if (p) { this.take(p, { m: this.m, k, ...x }); this.push(); } }   // the host's own taps
@@ -85,91 +85,115 @@ class Host {
   async lobby() { this.playing = false; this.plan = []; this.i = 0; this.pre = null; this.show('lobby'); await this.until(() => this.started); this.started = false; }
   async game(from) {
     if (!from) {
-      this.games++; this.victim = this.near = null; this.rats = []; this.eras = []; const now = YOUNG();
-      for (const p of this.P) { p.st = { in: 0, first: 0, chick: 0, hit: 0 }; p.score = this.set.kids && !this.solo && p.era >= now ? (this.set.full ? 400 : 250) : 0; }
-      this.P = this.P.filter(p => p.on || Date.now() - p.seen < 6e5); this.plan = (this.set.full ? PLAN.full : PLAN.quick).map(type => ({ type }));
-      if (this.set.rat && this.here().length > 2) for (const k of shuf(this.plan.map((x, i) => i).filter(i => i && this.plan[i].type !== 'mic')).slice(0, this.set.full ? 2 : 1)) this.plan[k].rat = 1;
+      this.games++; this.victim = this.near = null; this.rats = []; const now = YOUNG();
+      for (const p of this.P) { p.st = { first: 0, hit: 0 }; p.score = this.set.kids && !this.solo && p.era >= now ? (this.set.full ? 400 : 250) : 0; }
+      this.P = this.P.filter(p => p.on || Date.now() - p.seen < 6e5); this.plan = (this.set.full ? PLAN.full : PLAN.quick).map(type => ({ type: type === 'mini' ? this.nextMini() : type }));
+      if (this.set.rat && this.here().length > 2) for (const k of shuf(this.plan.map((x, i) => i).filter(i => i && !MINIS.includes(this.plan[i].type) && this.plan[i].type !== 'mic')).slice(0, this.set.full ? 2 : 1)) this.plan[k].rat = 1;
     }
-    this.playing = true; this.next = null;
+    this.playing = true; this.next = null; if (!from) await this.ready('rules', { young: this.P.filter(p => p.on && p.score > 0).map(p => p.id) });
     for (this.i = from; this.i < this.plan.length && !this.over && !this.dead; this.i++) { try { await this.question(this.plan[this.i]); } catch (e) { console.error(e); } }
     this.playing = false;
   }
-  deal(step) {   // songs come from when somebody here was 14. Everybody gets a turn, and the next one's as far from the last as it can be, so it's never all Nan's or all the kids'
-    let home; if (step.type === 'beat') { const far = p => Math.min(99, ...this.eras.map(e => Math.abs(e - p.era))), l = shuf(this.here()).sort((a, b) => a.homes - b.homes || far(b) - far(a)); home = l[0] || BOTS[1]; home.homes++; this.eras.push(home.era); }
-    const q = DEAL[step.type](this.set, home); q.lvl = this.set.lvl; keepUsed(); return q;
+  nextMini() { let l = keep.get('minis') || []; if (!Array.isArray(l) || !l.length || !MINIS.includes(l[0])) l = shuf(MINIS); keep.set('minis', l.slice(1)); return l[0]; }   // they all get a go before any comes round again
+  async ready(v, data) {   // everybody says when they've read it, so nobody gets rushed. The host can go without someone who's wandered off
+    this.show(v, data); const t = Date.now(); await this.until(() => this.over || this.everyone() || this.went && (Date.now() - t > 6000 / FAST || !this.here().some(p => p.id === ME.id)));
+    if (!this.over) await sleep(350 / FAST);
+  }
+  deal(step) {   // each song's picked for one person. Everybody gets a turn, and whoever's known the fewest so far goes first and gets a few more, so it's fair on one kid with four grandparents
+    const music = /beat|mic/.test(step.type), l = this.here(); let home; if (music) { const had = l.map(p => p.heard).filter(x => x >= 0), least = had.length ? Math.min(...had) : 0; for (const p of l) p.heard ??= least; home = shuf(l).sort((a, b) => a.heard - b.heard)[0] || BOTS[1]; }
+    const q = DEAL[step.type](this.set, home, this.here()); q.lvl = this.set.lvl; if (step.type === 'mic') q.x2 = 1; if (music) for (const p of l) p.heard += rings(p.era, q.song) / 2 + (p === home); keepUsed(); return q;
   }
   async fetch(q) {   // get the song or photo in before the clock starts. If one won't load, swap it
     for (let n = 0; n < 4; n++) {
       let ok = true;
       if (q.song) { if (!LINK[q.song.id]) await links([q.song.id]); ok = LINK[q.song.id] && await cue(LINK[q.song.id]); } else if (q.file) ok = await shot(photo(q.file, q.wide));
       if (this.want !== q) return true; if (ok) { this.pre = { k: Math.random().toString(36).slice(2, 7), img: q.file ? photo(q.file, q.wide) : '', snd: q.song ? LINK[q.song.id] : '' }; return true; }
-      const was = q.type; Object.keys(q).forEach(k => delete q[k]); Object.assign(q, n > 1 ? DEAL.penny(this.set) : DEAL[was](this.set, pick(this.here()) || BOTS[1]), { lvl: this.set.lvl });
+      const was = q.type, { x2 } = q; Object.keys(q).forEach(k => delete q[k]); Object.assign(q, n > 1 ? DEAL.penny(this.set) : DEAL[was](this.set, pick(this.here()) || BOTS[1]), { lvl: this.set.lvl, x2 });
     }
     return true;
   }
-  ready(step) { const q = this.want = this.deal(step); return { q, lvl: this.set.lvl, got: this.fetch(q) }; }
+  prepare(step) { const q = this.want = this.deal(step); return { q, lvl: this.set.lvl, got: this.fetch(q) }; }
   async question(step) {
-    const first = !this.i || this.plan[this.i - 1].type !== step.type; let n = this.next; this.next = null; this.skip = false;
-    if (!n || n.lvl !== this.set.lvl) n = this.ready(step);   // the host's turned it up or down since this one was picked
-    if (first && this.i) this.victim = await this.mess(step.type); if (this.over || this.dead) return;
-    if (first) { this.show('intro', { type: step.type, low: this.victim && this.low, who: this.victim, lvl: this.set.lvl }); await this.until(() => this.went || this.over); }
+    const before = this.plan.slice(0, this.i).map(x => x.type), first = !before.includes(step.type); let n = this.next; this.next = null; this.skip = false; this.L = []; this.rat = null;
+    if (!n || n.lvl !== this.set.lvl) n = this.prepare(step);   // the host's turned it up or down since this one was picked
+    this.victim = first && HIT[step.type] && this.i ? await this.mess(step.type) : null; if (this.over || this.dead) return;
+    await this.ready('intro', { type: step.type, low: this.victim && this.low, who: this.victim, lvl: this.set.lvl, again: +!first, last: +(this.i === this.plan.length - 1) });
     const q = n.q, slow = !await Promise.race([n.got.then(() => true), sleep(400)]); if (slow) { this.show('load', { type: step.type }); await n.got; }
     if (this.over || this.dead) return; const k = this.pre?.k, there = () => this.here().every(p => p.bot || p.id === ME.id || p.got === k);
     if ((q.file || q.song) && !there()) { this.push(); await this.until(there, 5000); }   // give everybody's phone a chance to load it too
-    q.victim = this.victim; this.q = q;
-    if (q.type === 'mic') await this.bets(q);
+    q.victim = this.victim; this.q = q; const kind = ROUND[q.type].kind;
     if (step.rat && this.here().length > 2) await this.peek(q);
-    const played = !this.over && !this.dead && await this.play(q); if (!played) { this.rat = null; return; }
-    const after = this.plan[this.i + 1]; await this.reveal(q, after);
+    const played = !this.over && !this.dead && await (kind === 'mini' ? this.mini(q) : this.play(q, kind)); if (!played) { this.rat = null; return; }
+    const after = this.plan[this.i + 1], was = Object.fromEntries(this.P.map(p => [p.id, p.score])); await this.reveal(q, after);
     if (step.rat && this.rat && !this.over) await this.unmask();
+    if (after && !this.over && !this.dead) { this.show('table', { was, left: this.plan.length - 1 - this.i }); await this.until(() => this.went || this.over); }   // who's winning
   }
-  async play(q) {
-    const l = LEVEL[q.lvl], T = secs(q, q.lvl).map(s => s * 1000 * (this.set.slow ? 1.5 : 1)), n = nums(q), song = !!q.song, bots = this.P.filter(p => p.bot).map(p => ({ p, x: think(p, q, q.lvl, q.bets?.[p.id]) }));
-    this.L = []; this.shut = false; const is = p => this.L.some(l => l.p === p.id && !l.open), all = () => this.skip || this.over || this.here().every(p => p.bot ? !bots.find(b => b.p === p)?.x || is(p) : is(p));
-    const pub = { type: q.type, lvl: q.lvl, victim: q.victim, low: q.victim && this.low, deep: q.deep, tag: q.tag, opts: q.opts, who: q.who, clip: q.clip, emo: q.emo, ask: q.ask, u: q.u, walls: q.walls, img: this.pre?.img, snd: this.pre?.snd, fx: q.fx, fy: q.fy, bets: q.bets };
-    this.show('play', { q: pub, s: -1, left: 0, T: 0, rat: this.rat && { id: this.rat.id } }); await this.until(() => this.skip, song ? 2400 : 1500);
-    this.hurry = !this.solo ? null : (() => this.g.v === 'play' && this.L.some(l => l.p === ME.id && !l.open));   // on your own, nobody wants to sit and watch computers think
-    for (let s = 0; s < 5 && !all(); s++) {
-      const t = T[s] / FAST; Object.assign(this.g, { s, T: t, left: t }); if (q.clues) this.g.q.clues = q.clues.slice(0, s + 1); this.push();
-      await this.until(all, T[s], true, left => { let ch; for (const b of bots) if (b.x && !is(b.p) && b.x.s <= s && (b.x.s < s || 1 - left / t >= b.x.t)) { this.lock(b.p, b.x); ch = true; } if (ch) this.push(); });
-    }
-    this.g.left = 0; await this.until(all, 1300 * FAST); await this.until(() => all() || !this.L.some(l => l.open), 9500 * FAST);   // stragglers, and anyone who's buzzed but hasn't picked yet
+  async play(q, kind) {
+    const slow = this.set.slow ? 1.5 : 1, T = secs(q, q.lvl).map(s => s * 1000 * slow), quick = kind === 'quick', bots = this.P.filter(p => p.bot).map(p => ({ p, x: think(p, q, q.lvl) })), out = () => this.skip || this.over; this.L = []; this.shut = false;
+    const pub = { type: q.type, lvl: q.lvl, victim: q.victim, low: q.victim && this.low, x2: q.x2, tag: q.tag, clip: q.clip, emo: q.emo, ask: q.ask, u: q.u, gap: q.gap, img: this.pre?.img, snd: this.pre?.snd, fx: q.fx, fy: q.fy, type_ms: TYPE * 1000 * slow };
+    this.show('play', { q: pub, s: -1, left: 0, T: 0, rat: this.rat && { id: this.rat.id } }); await this.until(out, 2600);
+    await (quick ? this.quick(q, T, bots, out) : this.closest(q, T, bots, out, slow));
     this.shut = true; this.hurry = null; await sleep(500 / FAST); return !this.skip && !this.over;
   }
-  lock(p, a) {
-    const q = this.q, now = this.g.s; if (this.g.v !== 'play' || this.shut || now < 0) return; let l = this.L.find(l => l.p === p.id); if (l && !l.open) return;
-    const s = l ? l.s : clamp(a.s | 0, Math.max(0, now - 1), now), hidden = q.opts && LEVEL[q.lvl].buzz > s;   // you get the number that was on your screen when you tapped, even if it dropped on the way here
-    const x = { p: p.id, s, stake: q.bets ? q.bets[p.id] || 200 : nums(q)[s] }; if (q.bets) x.risk = risk(x.stake, p.score);
-    if (a.buzz) { if (!hidden || l) return; this.L.push({ ...x, open: 1 }); }
-    else {
-      if (q.opts) x.pick = typeof a.pick === 'string' ? a.pick : q.opts[a.pick] ?? null; else if (q.at) { if (!Array.isArray(a.at) || !a.at.every(Number.isFinite)) return; x.at = [clamp(a.at[0], -90, 90), a.at[1]]; x.err = km(x.at, q.at); } else { if (!(a.guess > 0)) return; x.guess = a.guess; x.err = Math.abs(Math.log10(a.guess / q.v)); }
-      if (l) Object.assign(l, x, { open: 0 }); else this.L.push(x);
+  // Name it before the number drops. You have to come up with it yourself till it's down to the last hundred, so a lucky stab early on is worth nothing
+  async quick(q, T, bots, out) {
+    const find = p => this.L.find(l => l.p === p.id), idle = (p, s) => { const l = find(p); return l && (l.ok || !l.open && (l.no >= s || l.pass >= s)); }, typing = () => this.here().some(p => find(p)?.open);
+    this.hurry = !this.solo ? null : () => this.g.v === 'play' && !!find({ id: ME.id })?.ok;   // on your own, nobody wants to sit and watch computers think
+    for (let s = 0; s < 5 && !out() && !this.here().every(p => find(p)?.ok); s++) {
+      const t = T[s] / FAST; Object.assign(this.g, { s, T: t, left: t, hold: 0 }); if (q.clues) this.g.q.clues = q.clues.slice(0, s + 1); if (q.song && s >= LEVEL[q.lvl].hint) this.g.q.by = q.song.a; if (s === 4) Object.assign(this.g.q, { opts: q.opts, who: q.who }); this.push();
+      await this.until(() => out() || this.here().every(p => idle(p, s)), T[s], true, left => { let ch; for (const b of bots) for (const x of b.x) if (!x.done && x.s === s && 1 - left / t >= x.t) { x.done = ch = 1; this.answer(this.entry(b.p), s, x.ok, x.ok ? '' : pick(q.opts.filter(o => o !== q.a))); } if (ch) this.push(); });
+      if (typing() && !out()) { this.g.hold = 1; this.g.left = 0; this.push(); await this.until(() => out() || !typing(), (this.g.q.type_ms * 2 + 2500) * FAST); for (const l of this.L) if (l.open) { l.open = 0; l.no = s; } }   // the number waits while somebody's typing, so slow thumbs don't cost you
     }
-    if (!l) S.lock();
+    this.g.left = 0; if (!out()) await this.until(() => out() || this.here().every(p => p.bot || idle(p, 4)), 1300 * FAST);   // stragglers
+  }
+  // Everyone answers and the best one wins. How long you took makes no difference
+  async closest(q, T, bots, out, slow) {
+    const all = T.reduce((a, b) => a + b), marks = T.map((_, i) => T.slice(0, i).reduce((a, b) => a + b, 0)), is = p => this.L.some(l => l.p === p.id), done = () => out() || this.here().every(is); let short = false;
+    this.hurry = !this.solo ? null : () => this.g.v === 'play' && is({ id: ME.id }); Object.assign(this.g, { s: 0, T: all / FAST, left: all / FAST }); this.push();
+    await this.until(done, all, true, left => {
+      let ch; const gone = all - left * FAST, s = marks.findLastIndex(m => gone >= m); if (s > this.g.s) { this.g.s = s; ch = 1; }
+      for (const b of bots) if (!is(b.p) && gone / all >= b.x.t) { this.lock(b.p, b.x); ch = 1; }
+      const l = this.here(), cap = HURRY * 1000 * slow / FAST, cutIt = !short && l.length > 1 && l.filter(is).length >= l.length / 2; if (cutIt) { short = true; if (left > cap) { left = cap; this.g.left = left; this.g.rush = 1; ch = 1; } }
+      if (ch) this.push(); return left;
+    });
+    this.g.left = 0; await this.until(() => out() || this.here().every(p => p.bot || is(p)), 1300 * FAST);
+  }
+  entry(p) { let l = this.L.find(l => l.p === p.id); if (!l) this.L.push(l = { p: p.id, s: 0, no: -1, pass: -1 }); return l; }
+  answer(l, s, ok, said) { l.open = 0; l.s = s; if (ok) { l.ok = true; S.win(); } else { l.no = s; if (said) l.said = said; } }
+  lock(p, a) {
+    const q = this.q, now = this.g.s; if (this.g.v !== 'play' || this.shut || now < 0) return;
+    const s = clamp(a.s | 0, Math.max(0, now - 1), now);   // you get the number that was on your screen when you tapped, even if it dropped on the way here
+    if (q.opts) {
+      const l = this.entry(p); if (l.ok) return;
+      if (a.k === 'buzz') { if (s < 4 && !l.open && l.no < s) { l.open = 1; l.s = s; } }
+      else if (a.k === 'say') { if (l.open) { const t = String(a.t || '').slice(0, 90); this.answer(l, l.s, !!t && same(t, q.a), clean(t)); } }
+      else if (a.k === 'pass') { if (!l.open) l.pass = Math.max(l.pass, s); }
+      else if (now === 4 && !l.open && l.no < 4 && q.opts[a.pick]) this.answer(l, 4, q.opts[a.pick] === q.a, q.opts[a.pick]);
+      return;
+    }
+    if (this.L.some(l => l.p === p.id)) return; const x = { p: p.id, s };
+    if (q.at) { if (!Array.isArray(a.at) || !a.at.every(Number.isFinite)) return; x.at = [clamp(a.at[0], -90, 90), a.at[1]]; x.err = km(x.at, q.at); if (x.err >= 10) x.err = Math.round(x.err); else x.err = +x.err.toFixed(1); }
+    else { if (!(a.guess > 0)) return; x.guess = sig(a.guess, 3); x.err = times(x.guess, q.v) - 1; }
+    this.L.push(x); S.lock();
   }
   async reveal(q, after) {
-    for (const l of this.L) if (l.open) { l.open = 0; l.pick = null; }
-    const L = this.L, d = judge(q, L, q.lvl), did = {}, right = L.filter(l => l.pick === q.a).length, all = this.P.filter(p => p.on || L.some(l => l.p === p.id));
+    for (const l of this.L) l.open = 0; const kind = ROUND[q.type].kind, L = kind === 'quick' ? this.L.filter(l => l.ok || l.said || l.no >= 0) : this.L, d = judge(q, L), did = {}, place = {}, right = L.filter(l => l.ok === true).length, all = this.P.filter(p => p.on || L.some(l => l.p === p.id)), best = all.find(p => L.some(l => l.p === p.id && l.place === 0)), N = nums(q);
     for (const p of all) {
-      const l = L.find(l => l.p === p.id), st = p.st, at = l && !q.bets ? money(nums(q)[l.s]) : ''; p.score += d[p.id] || 0;
-      did[p.id] = !l ? (p.on ? 'Chickened out' : 'Wandered off') : q.opts ? (l.pick === q.a ? `Got it at ${at}` : l.pick ? `Said ${l.pick} at ${at}` : 'Buzzed, then froze')
-        : (l.bang ? 'Bang on, ' : '') + (q.at ? `${l.err < 1 ? 'less than 1' : num(l.err)} km off` : q.victim === p.id ? `${bananas(l.guess, q.u)} bananas (${size(l.guess, q.u)})` : size(l.guess, q.u)) + (at && `, in at ${at}`) + (d[p.id] ? '' : ', tied');
-      did[p.id] = did[p.id][0].toUpperCase() + did[p.id].slice(1);
-      if (!l) { if (p.on) st.chick++; } else { st.in++; if (!l.s && q.type !== 'mic') st.first++; if (q.at) { const w = q.place.split(',')[0]; if (st.best === undefined || l.err < st.best) { st.best = l.err; st.bestAt = w; } if (st.worst === undefined || l.err > st.worst) { st.worst = l.err; st.worstAt = w; } } if (q.bets && d[p.id] < 0) st.blew = -d[p.id]; }
+      const l = L.find(l => l.p === p.id), st = p.st; p.score += d[p.id] || 0; if (l && l.place !== undefined) place[p.id] = l.place; if (d[p.id] >= N[0]) st.first = (st.first || 0) + 1;
+      did[p.id] = !l ? (!p.on ? 'Wandered off' : kind === 'quick' ? 'Didn’t have a clue' : kind === 'mini' ? 'Sat it out' : 'Didn’t lock anything in') : kind === 'quick' ? (l.ok ? `Got it at ${money(N[l.s])}` : l.said ? `Said ${l.said}` : 'Ran out of time typing') : kind === 'mini' ? l.say
+        : q.at ? `${l.err < 1 ? 'Less than 1' : l.err.toLocaleString('en-GB')} km away` : `${q.victim === p.id ? `${bananas(l.guess, q.u)} bananas` : size(l.guess, q.u, 3)}${times(l.guess, q.v) < 1.02 ? ', bang on' : `, ${times(l.guess, q.v).toLocaleString('en-GB')} times too ${l.guess > q.v ? 'big' : 'small'}`}`;
+      if (l && q.at) { const w = q.place.split(',')[0]; if (st.best === undefined || l.err < st.best) { st.best = l.err; st.bestAt = w; } if (st.worst === undefined || l.err > st.worst) { st.worst = l.err; st.worstAt = w; } }
+      if (q.type === 'piano' && l?.ok) st.nerve = -l.err;
     }
-    const head = { beat: () => [q.song.t, `${q.song.a}, ${q.deep ? '' : 'top ten in '}${q.song.y}`], pin: () => [q.place, q.fact], penny: () => [q.a, right === all.length ? 'Everyone got it.' : right ? `${right} out of ${all.length} got it.` : 'Nobody got it.'], jaw: () => [size(q.v, q.u, 3), q.fact], mic: () => [q.place, `${q.song.a} ${q.born ? 'was born here' : 'got together here'}. That was ${q.song.t}.`] }[q.type]();
+    const top = best?.name, head = { beat: () => [q.song.t, `${q.song.a}, ${q.deep ? '' : 'top ten in '}${q.song.y}`], pin: () => [q.place, q.fact], penny: () => [q.a, right === all.length ? 'Everyone got it.' : right ? `${right} out of ${all.length} got it.` : 'Nobody got it.'], jaw: () => [size(q.v, q.u, 3), q.fact], mic: () => [q.place, `${q.song.a} ${q.born ? 'was born here' : 'got together here'}. That was ${q.song.t}.`],
+      goose: () => [`${top} never got honked`, 'Everyone else needs to work on their throwing.'], piano: () => [`${top} held on longest`, 'Nerves of steel, or just slow.'], egg: () => [`${top} makes the best eggs`, 'Going by the timing, anyway.'], rain: () => [`${q.n} ${q.many}`, `${top} was watching properly.`], face: () => [`${top} got there first`, 'Eyes like a hawk.'] }[q.type]();
     if (!after) this.near = Object.fromEntries(L.filter(l => l.err >= 0).map(l => [l.p, +l.err.toFixed(2)]));
-    const v = { type: q.type, near: after ? null : this.near, head, d, did, at: q.at, pins: q.at && L.map(l => ({ p: l.p, at: l.at })), song: q.song?.id, by: q.by, snd: q.song && this.pre?.snd, rat: this.rat ? 1 : 0, last: !after };
+    const v = { type: q.type, x2: q.x2, near: after ? null : this.near, head, d, did, place, at: q.at, pins: q.at && L.map(l => ({ p: l.p, at: l.at })), song: q.song?.id, by: q.by, snd: q.song && this.pre?.snd, rat: this.rat ? 1 : 0, last: !after };
     this.show('reveal', v); if (after) this.next = this.later(after); await this.until(() => this.went || this.over);
   }
   later(step) { const n = { lvl: this.set.lvl, q: this.want = this.deal(step) }; n.got = this.fetch(n.q); return n; }   // the next one loads while everyone's arguing about this one
 
   // ----- the bits in between -----
-  async bets(q) {
-    const all = this.here().map(p => p.score); this.show('bet', { left: 25000, T: 25000, all }); q.bets = {};
-    await this.until(() => this.everyone() || this.over, 25000, true);
-    for (const p of this.P) { const o = stakes(p.score, all), top = p.score >= Math.max(...all); q.bets[p.id] = p.bot ? pick(top ? [o[0], o.at(-2)] : [o.at(-2), o.at(-1)]) : o.includes(this.acts[p.id]?.n) ? this.acts[p.id].n : o[0]; }
-  }
   async mess(type) {   // whoever's last gets to mess with somebody
     const l = this.here(); this.rat = null; if (l.length < 2) return null;
     const low = pick(l.filter(p => p.score === Math.min(...l.map(p => p.score)))), others = l.filter(p => p !== low); let v = others.length === 1 ? others[0] : null;
@@ -179,14 +203,14 @@ class Host {
   }
   async peek(q) {   // one person finds out the answer. Everybody has to look, so nobody can tell who
     const l = this.here(), rest = l.filter(p => !(this.rats || []).includes(p.id)); this.rat = pick(rest.length ? rest : l); (this.rats ||= []).push(this.rat.id);
-    this.show('rat', { rat: { id: this.rat.id, tip: q.type === 'jaw' ? size(q.v, q.u, 3) : q.a || q.place }, need: need(l.length - 1), left: 30000, T: 30000 });
+    this.show('rat', { rat: { id: this.rat.id, tip: q.type === 'jaw' ? size(q.v, q.u, 3) : q.song ? `${q.a}, by ${q.song.a}` : q.a || q.place }, need: need(l.length - 1), left: 30000, T: 30000 });
     await this.until(() => this.everyone() || this.over, 30000, true); await sleep(900 / FAST);
   }
   async unmask() {
     const rat = this.rat; this.show('vote', { rat: { id: rat.id }, left: 25000, T: 25000 }); await this.until(() => this.everyone() || this.over, 25000, true);
-    const votes = Object.entries(this.acts).filter(([id]) => id !== rat.id), spot = votes.filter(([, a]) => a.who === rat.id).map(([id]) => id), n = need(this.here().filter(p => p !== rat).length), caught = spot.length >= n, d = caught ? { [rat.id]: -500 } : {};
+    const votes = Object.entries(this.acts).filter(([id]) => id !== rat.id), spot = votes.filter(([, a]) => a.who === rat.id).map(([id]) => id), n = need(this.here().filter(p => p !== rat).length), caught = spot.length >= n, won = Math.max(0, judge(this.q, this.L)[rat.id] || 0), d = caught && won ? { [rat.id]: -won } : {};   // get caught and you don't get to keep what you won
     for (const id of spot) d[id] = 200; for (const p of this.P) p.score += d[p.id] || 0; rat.st.rat = caught ? 'caught' : 'got away';
-    this.rat = null; this.show('ratted', { who: rat.id, spot, voters: votes.length, caught, d, last: this.i === this.plan.length - 1 }); await this.until(() => this.went || this.over);
+    this.rat = null; this.show('ratted', { who: rat.id, spot, voters: votes.length, caught, won, d, last: this.i === this.plan.length - 1 }); await this.until(() => this.went || this.over);
   }
   async finish() {
     if (this.dead) return; this.next = null; if (this.over) { this.over = false; return; } const r = ranked(this.here(), this.near); if (!r.length) return; for (const p of champs(r, this.near)) p.w++;
@@ -203,12 +227,12 @@ class Host {
 // something for everybody, not just the winner. One each, best first
 function awards(r) {
   const A = [], got = new Set(), give = (p, t, x) => { if (p && !got.has(p.id) && A.length < 3) { got.add(p.id); A.push({ p: p.id, t, x }); } }, top = f => [...r].sort((a, b) => (f(b) ?? -1e9) - (f(a) ?? -1e9))[0], s = p => p.st || {};
-  let p = top(p => s(p).blew); if (s(p).blew >= 500) give(p, 'Went big, went home', `Blew ${money(s(p).blew)} on the last one`);
-  p = top(p => s(p).worst); if (s(p).worst > 3000) give(p, 'Hopeless with a map', `${num(s(p).worst)} km off ${s(p).worstAt}`);
-  p = top(p => s(p).first); if (s(p).first > 1) give(p, 'No fear', `Went in at the top number ${s(p).first} times`);
-  p = top(p => s(p).chick); if (s(p).chick > 1) give(p, 'Biggest chicken', `Bottled it ${s(p).chick} times`);
-  p = top(p => s(p).best === undefined ? undefined : -s(p).best); if (s(p).best < 200) give(p, 'Human sat nav', `${s(p).best < 1 ? 'Under 1' : num(s(p).best)} km off ${s(p).bestAt}`);
+  let p = top(p => s(p).worst); if (s(p).worst > 3000) give(p, 'Hopeless with a map', `${num(s(p).worst)} km off ${s(p).worstAt}`);
+  p = top(p => s(p).nerve); if (s(p).nerve > 14) give(p, 'Nerves of steel', `${secsOf(s(p).nerve)} seconds under a piano`);
+  p = r.find(p => s(p).honk); give(p, 'Goose magnet', 'First to get honked');
+  p = top(p => s(p).first); if (s(p).first > 1) give(p, 'Show-off', `Got top points ${s(p).first} times`);
   p = r.find(p => s(p).rat === 'got away'); give(p, 'Slippery', 'Was the Rat and got away with it');
+  p = top(p => s(p).best === undefined ? undefined : -s(p).best); if (s(p).best < 200) give(p, 'Human sat nav', `${s(p).best < 1 ? 'Under 1' : num(s(p).best)} km off ${s(p).bestAt}`);
   p = top(p => s(p).hit); if (s(p).hit > 1) give(p, 'Punchbag', `Got messed with ${s(p).hit} times`);
   return A;
 }

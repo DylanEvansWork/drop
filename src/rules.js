@@ -1,32 +1,60 @@
 // ---------- how hard it is ----------
-// clip: seconds of music at each step. fame: which songs come up (over 0 likes famous ones, under 0 likes obscure ones). deep: how often a song's a niche one
-// zoom: how far in the photo is. near: this many km off always counts as right. names: 3 everything's named on the map, 2 countries only, 1 borders only, 0 just land and sea
-// wall: how wide the gap is on the slider, in powers of ten. exact: this close always counts as right. tier: how often easy, hard and evil questions come up
-// buzz: how many steps the options stay hidden for
+// clip: seconds of music at each step. hint: the step where you get told who sings it. fame: which songs come up (over 0 likes the obvious ones, under 0 likes the ones you'd have to dig for)
+// deep: how often a song's a niche one. zoom: how far in the photo is. names: 3 everything's named on the map, 2 countries only, 1 borders only, 0 just land and sea
+// gap: how much the size slider covers, in powers of ten. tier: how often easy, hard and evil questions come up
 const LEVEL = [null,
-  { name: 'Easy', say: 'Long clips, massive hits, loads of help.', clip: [2, 4, 7, 11, 15], fame: 3, deep: 0, zoom: [5, 3, 2, 1.4, 1], near: 400, names: 3, wall: [9, 4.2, 2.8, 1.7, 1], exact: .4, tier: [1, 0, 0], buzz: 0 },
-  { name: 'Normal', say: 'Hard to start with, fine by the end.', clip: [1, 2, 4, 7, 12], fame: 1.6, deep: .2, zoom: [8, 4.6, 2.8, 1.65, 1], near: 250, names: 3, wall: [9, 5.4, 3.6, 2.3, 1.3], exact: .25, tier: [.8, .2, 0], buzz: 0 },
-  { name: 'Hard', say: 'Shorter clips, tighter zooms, tougher trivia.', clip: [.7, 1.5, 3, 6, 10], fame: .6, deep: .3, zoom: [11, 7, 4.2, 2.4, 1.3], near: 150, names: 2, wall: [9, 6.4, 4.8, 3.4, 2.2], exact: .15, tier: [.2, .6, .2], buzz: 0 },
-  { name: 'Cracked', say: 'The options stay hidden at first. No names on the map.', clip: [.5, 1, 2, 4, 7], fame: 0, deep: .4, zoom: [13, 9, 5.5, 3.2, 1.8], near: 75, names: 1, wall: [9, 7, 5.8, 4.6, 3.4], exact: .1, tier: [0, .5, .5], buzz: 2 },
-  { name: 'Evil', say: 'A third of a second of music. No options till you buzz. No borders.', clip: [.3, .6, 1.2, 2.5, 5], fame: -.8, deep: .6, zoom: [16, 11, 7, 4.4, 2.6], near: 25, names: 0, wall: [9, 7.6, 6.8, 5.8, 4.6], exact: .05, tier: [0, .1, .9], buzz: 5 },
+  { name: 'Easy', say: 'Long clips, massive hits, loads of help.', clip: [2, 4, 7, 11, 15], hint: 2, fame: 3, deep: 0, zoom: [5, 3, 2, 1.4, 1], names: 3, gap: 2.2, tier: [1, 0, 0] },
+  { name: 'Normal', say: 'Hard to start with, fine by the end.', clip: [1, 2, 4, 7, 12], hint: 3, fame: 1.6, deep: .1, zoom: [8, 4.6, 2.8, 1.65, 1], names: 3, gap: 3, tier: [.8, .2, 0] },
+  { name: 'Hard', say: 'Shorter clips, tighter zooms, tougher trivia.', clip: [.7, 1.5, 3, 6, 10], hint: 3, fame: .8, deep: .2, zoom: [11, 7, 4.2, 2.4, 1.3], names: 2, gap: 4, tier: [.2, .6, .2] },
+  { name: 'Cracked', say: 'Half a second of music, and nobody tells you who’s singing. No names on the map.', clip: [.5, 1, 2, 4, 7], hint: 9, fame: 0, deep: .3, zoom: [13, 9, 5.5, 3.2, 1.8], names: 1, gap: 5.2, tier: [0, .5, .5] },
+  { name: 'Evil', say: 'A third of a second of music, evil trivia, and no borders on the map.', clip: [.3, .6, 1.2, 2.5, 5], hint: 9, fame: -.8, deep: .5, zoom: [16, 11, 7, 4.4, 2.6], names: 0, gap: 99, tier: [0, .1, .9] },
 ];
-const NUM = [500, 400, 300, 200, 100], nums = q => q.deep ? NUM.map(n => n * 2) : NUM;
-const ROUND = {
-  beat: { name: 'Beat Drop', how: l => l.buzz ? 'Name the song. Buzz when you know it, then pick it out. You don’t see the options till then.' : `Name the song. You get ${l.clip[0] < 1 ? 'less than a second' : l.clip[0] === 1 ? 'one second' : 'a couple of seconds'} to start with, then a bit more after every drop.` },
-  pin: { name: 'Pin Drop', how: l => `Where is this? The photo zooms out after every drop. The closest half win what they went in at and the rest lose it. Get within ${l.near} km and you can’t lose.` },
-  penny: { name: 'Penny Drop', how: l => l.buzz ? 'Who or what am I? The clues get easier. Buzz when the penny drops, then pick it out.' : 'Who or what am I? The clues get easier after every drop. Lock in when the penny does.' },
-  jaw: { name: 'Jaw Drop', how: () => 'How big is it, or how heavy? Nobody knows these. The closest half win what they went in at and the rest lose it.' },
-  mic: { name: 'Mic Drop', how: () => 'Last one, and you decide what it’s worth. Hear a song, then pin where they’re from.' },
-};
-const THINK = { pin: [12, 8, 8, 8, 10], penny: [8, 7, 7, 7, 9], jaw: [10, 7, 7, 7, 9], mic: [8, 8, 8, 8, 8] };
-const secs = (q, lvl) => q.type === 'beat' ? LEVEL[lvl].clip.map((c, i) => Math.max(5, c + (i > 3 ? 2 : 3.5))) : THINK[q.type];
-const RANGE = { kg: [-1.3, 7], m: [-1.7, 5] };   // powers of ten: 50 g to 10,000 tonnes, 2 cm to 100 km
-function walls(v, u, W) {   // the gap you can guess in after each drop, always with the answer inside
-  const [a, b] = RANGE[u], x = Math.log10(v), w = [[a, b]]; W = W.map(n => Math.min(n, b - a));
-  let lo = x, hi = x;
-  for (let s = 4; s > 0; s--) { const l0 = Math.max(a, hi - W[s]), l1 = Math.min(lo, b - W[s]); lo = s === 4 ? clamp(x - W[s] * rnd(.2, .8), l0, l1) : rnd(l0, l1); hi = lo + W[s]; w[s] = [lo, hi]; }
-  return w;
+
+// ---------- the points ----------
+// There are only ever five prizes, and nobody can lose any. If you're naming something, it's how early you got it. For everything else it's where you came
+const NUM = [500, 400, 300, 200, 100], nums = q => q.x2 ? NUM.map(n => n * 2) : NUM;
+const nth = i => i + 1 + (['st', 'nd', 'rd'][i] || 'th');
+const placed = (L, key) => L.map(l => ({ ...l, place: L.filter(x => key(x) < key(l)).length }));   // same answer, same place
+function judge(q, L) {   // who gets what. A better answer always beats a worse one, however long it took
+  const N = nums(q); if (q.opts) return Object.fromEntries(L.map(l => [l.p, l.ok ? N[l.s] : 0]));
+  const d = {}; for (const l of placed(L, l => l.err)) { d[l.p] = l.ok === false ? 0 : N[l.place] || 0; L.find(x => x.p === l.p).place = l.place; } return d;
 }
+const times = (g, v) => +(Math.max(g, v) / Math.min(g, v)).toFixed(2);   // how many times out a guess is. Half of it's as far out as double
+// where somebody's come, and what they'd have to do about it
+const spotOf = (P, p) => P.filter(x => x.score > p.score).length;
+function chase(P, me) {   // how you're doing, in one line
+  const r = [...P].sort((a, b) => b.score - a.score), i = spotOf(P, me), level = r.filter(p => p !== me && p.score === me.score).map(p => p.name), top = r[0]; if (r.length < 2) return '';
+  return !i ? level.length ? `You’re joint 1st with ${list(level)}.` : `You’re winning, ${money(me.score - r[1].score)} ahead of ${r[1].name}.` : `You’re ${level.length ? 'joint ' : ''}${nth(i)}, ${money(top.score - me.score)} behind ${top.name}.`;
+}
+function needed(P, me) {   // before the last round: what's it going to take? Prizes are doubled, and it's best answer first
+  const N = NUM.map(n => n * 2), rest = P.filter(p => p !== me), t = Math.max(...rest.map(p => p.score)), up = rest.find(p => p.score === t); if (!up) return '';
+  if (me.score > t) { if (me.score > t + N[0]) return 'You’ve already won. Try not to be smug about it.'; let k = 0; while (k < 4 && me.score + N[k + 1] > t + N[0]) k++; return k >= rest.length ? 'Get any pin down and you’ve won.' : `Come ${nth(k)}${k ? ' or better' : ''} and you’ve won.`; }
+  for (let j = 1; j <= rest.length; j++) if (me.score + N[0] > t + (N[j] || 0)) return j === 1 ? `Come 1st and you beat ${up.name}.` : `You need to come 1st, with ${up.name} ${nth(j)} or lower.`;
+  return `You’d need a miracle to catch ${up.name}. Go for the best place you can get.`;
+}
+// level on points? The closer pin on the last question takes it. If there's nothing between them it's a draw
+const offBy = (near, p) => near?.[p.id] ?? 1e9, ranked = (P, near) => [...P].sort((a, b) => b.score - a.score || offBy(near, a) - offBy(near, b)), champs = (r, near) => r.filter(p => p.score === r[0].score && offBy(near, p) === offBy(near, r[0]));
+const need = voters => Math.max(2, Math.ceil(voters / 2));   // how many have to spot the Rat to catch them
+
+// quick: name it before the number drops. place: best answer wins. mini: a minigame, and best wins those as well
+// how: what you do, step by step. best: how you score
+const ROUND = {
+  beat: { name: 'Beat Drop', kind: 'quick', how: l => [`You hear ${l.clip[0] < 1 ? 'a split second' : l.clip[0] === 1 ? 'one second' : 'two seconds'} of a song.`, 'Know it? Hit the red button and type the title or the singer.', 'If not, the number drops and you hear a bit more.'] },
+  penny: { name: 'Penny Drop', kind: 'quick', how: () => ['You get a clue. Who or what is it?', 'Know it? Hit the red button and type it in.', 'If not, the number drops and you get an easier clue.'] },
+  pin: { name: 'Pin Drop', kind: 'place', how: () => ['Where was the photo taken? It zooms out as you go.', 'Tap the map to drop your pin. Move it as much as you like.', 'Lock it in. Being quick doesn’t matter, being close does.'], best: 'Closest pin' },
+  jaw: { name: 'Jaw Drop', kind: 'place', how: () => ['How big or heavy is it?', 'Slide to your best guess and lock it in.', 'Half the real answer is just as far out as double.'], best: 'Closest guess' },
+  mic: { name: 'Mic Drop', kind: 'place', how: () => ['Hear a song. Where’s the singer from?', 'Tap the map to drop your pin, then lock it in.', 'It’s the last round, so everything’s worth double.'], best: 'Closest pin' },
+  goose: { name: 'Goose Drop', kind: 'mini', how: () => ['Somebody’s got a goose, and it’s about to honk.', 'If it’s you, tap somebody to chuck it at them.', 'Got it when it honks? You’re out.'], best: 'Last one left' },
+  piano: { name: 'Piano Drop', kind: 'mini', how: () => ['Hold the button to stand under a piano.', 'Let go to jump out. The longer you stay, the more seconds you get.', 'If it drops on you, that go’s worth nothing. Three goes, added up.'], best: 'Most seconds' },
+  egg: { name: 'Egg Drop', kind: 'mini', how: () => ['An egg falls behind the clouds, so you can’t see it.', 'Tap the moment you think it hits the pan.', 'Three eggs, and how far out you were gets added up.'], best: 'Best timing' },
+  rain: { name: 'Rain Drop', kind: 'mini', how: () => ['It’s about to rain all sorts of things.', 'Only count the ones it tells you to.', 'Then type in how many you saw.'], best: 'Closest count' },
+  face: { name: 'Face Drop', kind: 'mini', how: () => ['A crowd of happy faces, and one’s miserable.', 'Find the miserable one and tap it. Then do four more.', 'Tap a happy one and you’re stuck for two seconds.'], best: 'First to find all five' },
+};
+const MINIS = Object.keys(ROUND).filter(k => ROUND[k].kind === 'mini');
+const TIME = { pin: [9, 7, 7, 7, 10], penny: [8, 7, 7, 7, 9], jaw: [5, 5, 5, 5, 5], mic: [7, 7, 7, 7, 7] }, HURRY = 10, TYPE = 12;   // seconds. Once half of you are in, the rest get 10. Once you've buzzed, you've got 12 to type it, and every letter keeps you going a bit longer
+const secs = (q, lvl) => q.type === 'beat' ? LEVEL[lvl].clip.map((c, i) => Math.max(5, c + (i > 3 ? 4 : 3.5))) : TIME[q.type];
+const RANGE = { kg: [-1.3, 7], m: [-1.7, 5] };   // powers of ten: 50 g to 10,000 tonnes, 2 cm to 100 km
+function gap(v, u, w) { const [a, b] = RANGE[u], x = Math.log10(v); w = Math.min(w, b - a); const lo = clamp(x - w * rnd(.15, .85), a, b - w); return [lo, lo + w]; }   // what the slider covers. The answer's always on it somewhere
 
 // ---------- picking the questions ----------
 const used = { song: new Set(), place: new Set(), penny: new Set(), jaw: new Set() };   // nothing comes round twice until it's all been out
@@ -41,65 +69,81 @@ function tiered(list, set, tier) {   // go easy, hard or evil, and if that lot's
   for (const k of [t, ...[0, 1, 2].filter(k => k !== t).sort((a, b) => tier[b] - tier[a] || Math.abs(a - t) - Math.abs(b - t))]) { const l = list.filter(x => x.t === k + 1 && !set.has(x.key)); if (l.length) return fresh(l, set, x => x.key); }
   return fresh(list.filter(x => x.t === t + 1), set, x => x.key);
 }
-const plain = t => t.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, '');
-const fame = (s, k) => k < 0 ? (10 - s.f) ** -k : s.f ** k;
+const plain = t => { const s = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return s.replace(/\(.*?\)|[^a-z0-9]/g, '') || s.replace(/\s/g, ''); };
+// How likely a song is to ring a bell for somebody, from 0 to 1. era: the year they turned 14. s.e: how much it's still played today, by anybody. s.l: how well it's lasted next to everything else from back then. Both 0 to 9.
+// You know what was out when you were young whether it lasted or not. Anything from before your time, you only know if people never stopped playing it. And past 40 or so, not much new gets in
+function rings(era, s) {
+  const age = s.y - era + 14, chart = (s.deep ? .1 : .3 + .15 * s.f / 9) + .55 * s.l / 9;
+  const lived = age < -8 ? 0 : age < 10 ? ((age + 8) / 18) ** 1.5 : age <= 23 ? 1 : age <= 38 ? 1 - (age - 23) * .042 : Math.max(.08, .37 - (age - 38) * .015);
+  const handed = (s.e / 9) ** 2.2 * (age < 4 ? Math.max(.5, 1 - (4 - age) * .007) : age <= 32 ? 1 : Math.max(.1, 1 - (age - 32) * .035));
+  return clamp(Math.max(lived * chart, handed), .01, 1);
+}
+// how much we want to play it for them. Easy goes for the ones they'd get in a heartbeat, Evil for the ones they'd have to dig for
+const suits = (era, s, k) => { const r = rings(era, s); return r ** 2.5 * (k < 0 ? (1.05 - r) ** -k : r ** k); };
+const when = (p, y) => { const age = y - p.era + 14, n = `${p.name}’s`; return age < 0 ? `Before ${n} time` : age < 5 ? `From ${n} nappy days` : age < 13 ? `From when ${p.name} was little` : age < 20 ? `From ${n} teens` : age < 30 ? `From ${n} twenties` : `One for ${p.name}`; };
 const around = (y, deep, gap, min) => { let l; do l = SONGS.filter(s => s.deep === deep && Math.abs(s.y - y) <= gap); while (l.length < min && gap++ < 40); return l; };
 const DEAL = {
   beat({ lvl, mix }, home) {
-    const L = LEVEL[lvl], deep = mix === 'deep' || mix === 'mix' && Math.random() < L.deep, f = s => fame(s, L.fame);
-    const song = fresh(around(Math.min(home.era, LAST), deep, 2, 30), used.song, s => s.id, f), o = [song], near = shuf(around(song.y, deep, 1, 24)), add = s => { if (o.length < 4 && !o.some(x => plain(x.t) === plain(s.t))) o.push(s); };
+    const L = LEVEL[lvl], deep = mix === 'deep' || mix === 'mix' && Math.random() < L.deep, f = s => suits(home.era, s, L.fame);
+    const song = fresh(SONGS.filter(s => s.deep === deep), used.song, s => s.id, f), o = [song], near = shuf(around(song.y, deep, 1, 24)), add = s => { if (o.length < 4 && !o.some(x => plain(x.t) === plain(s.t))) o.push(s); };
     if (lvl > 2) shuf(SONGS.filter(s => s.a === song.a && s !== song && Math.abs(s.y - song.y) < 8)).slice(0, lvl > 4 ? 2 : 1).forEach(add);   // on the harder levels, one of the wrong ones is by the same singer
     for (const s of near.sort((a, b) => f(b) * Math.random() - f(a) * Math.random())) if (!o.some(x => x.a === s.a)) add(s);
-    const tag = deep ? `Deep cut, ${song.y}. Double points` : home.era > LAST ? `From ${song.y}, so it’s ${home.name}’s turf` : `From ${home.name}’s teens`;
-    return { type: 'beat', song: { id: song.id, t: song.t, a: song.a, y: song.y }, deep, tag, a: song.t, opts: shuf(o).map(s => s.t), who: Object.fromEntries(o.map(s => [s.t, s.a])), clip: L.clip };
+    const tag = deep ? `Deep cut from ${song.y}` : when(home, song.y);
+    return { type: 'beat', song, deep, tag, a: song.t, opts: shuf(o).map(s => s.t), who: Object.fromEntries(o.map(s => [s.t, s.a])), clip: L.clip };
   },
   pin({ lvl }) { const x = tiered(PLACES, used.place, LEVEL[lvl].tier); return { type: 'pin', file: x.file, at: [x.lat, x.lon], fx: x.fx, fy: x.fy, place: x.name, fact: x.fact, by: x.by, wide: lvl > 2 ? 1920 : 1280 }; },
   penny({ lvl }) { const x = tiered(PENNY, used.penny, LEVEL[lvl].tier); return { type: 'penny', a: x.opts[0], opts: shuf(x.opts), clues: x.clues }; },
-  jaw({ lvl }) { const x = fresh(JAW, used.jaw, x => x.ask); return { type: 'jaw', emo: x.emo, ask: x.ask, u: x.u, v: x.v, fact: x.fact, walls: walls(x.v, x.u, LEVEL[lvl].wall) }; },
-  mic({ lvl }) {   // a third from round here, a fifth from America, and the rest from anywhere
-    const r = Math.random(), near = c => /United Kingdom|Ireland/.test(c), us = c => c === 'United States', want = r < .33 ? near : r < .53 ? us : c => !near(c) && !us(c), least = [0, 8, 6, 4, 2, 0][lvl];
-    const song = fresh(SONGS.filter(s => HOMES[s.a] && s.f > least && (lvl > 3 || !s.deep) && want(HOMES[s.a][1])), used.song, s => s.id), [town, land, lat, lon, born] = HOMES[song.a];
-    return { type: 'mic', song: { id: song.id, t: song.t, a: song.a, y: song.y }, place: `${town}, ${land.replace('United States', 'USA').replace('United Kingdom', 'UK')}`, born, at: [lat, lon] };
+  jaw({ lvl }) { const x = fresh(JAW, used.jaw, x => x.ask); return { type: 'jaw', emo: x.emo, ask: x.ask, u: x.u, v: x.v, fact: x.fact, gap: gap(x.v, x.u, LEVEL[lvl].gap) }; },
+  mic({ lvl }, home) {   // a third from round here, a fifth from America, and the rest from anywhere
+    const r = Math.random(), near = c => /United Kingdom|Ireland/.test(c), us = c => c === 'United States', want = r < .33 ? near : r < .53 ? us : c => !near(c) && !us(c);
+    const song = fresh(SONGS.filter(s => HOMES[s.a] && (lvl > 3 || !s.deep) && want(HOMES[s.a][1])), used.song, s => s.id, s => suits(home.era, s, LEVEL[lvl].fame)), [town, land, lat, lon, born] = HOMES[song.a];
+    return { type: 'mic', song, place: `${town}, ${land.replace('United States', 'USA').replace('United Kingdom', 'UK')}`, born, at: [lat, lon] };
   },
+  goose() { return { type: 'goose' }; },
+  piano() { return { type: 'piano', drop: [1, 2, 3].map(() => +rnd(3, 14).toFixed(2)) }; },   // when each one falls. Every moment's as likely as any other, so there's no knowing
+  egg({ lvl }) { return { type: 'egg', eggs: shuf([rnd(2, 2.7), rnd(2.7, 3.5), rnd(3.5, 4.4)]).map(t => +t.toFixed(2)), see: [0, .5, .42, .36, .3, .24][lvl] }; },   // see: how much of the fall you get to watch
+  rain({ lvl }) { const [a, b] = [0, [8, 14], [11, 19], [15, 26], [20, 34], [26, 44]][lvl], l = shuf(RAIN).slice(0, lvl < 3 ? 3 : 4); return { type: 'rain', of: l.map(x => x[0]), many: l[0][1], n: Math.round(rnd(a, b)), rest: [0, .5, .7, .9, 1.1, 1.3][lvl], fall: [0, 2.8, 2.5, 2.2, 1.9, 1.6][lvl], seed: Math.random() * 1e9 | 0 }; },
+  face({ lvl }, home, here) { const l = shuf(here), n = [0, [6, 9, 12, 16, 20], [9, 12, 16, 20, 25], [12, 16, 20, 25, 30], [16, 20, 25, 30, 36], [20, 25, 30, 36, 42]][lvl]; return { type: 'face', boards: n.map((n, i) => ({ n, at: Math.random() * n | 0, f: l[i % l.length].face, who: l[i % l.length].name })) }; },
 };
-const PLAN = { quick: ['beat', 'beat', 'pin', 'penny', 'jaw', 'mic'], full: ['beat', 'beat', 'beat', 'pin', 'pin', 'penny', 'penny', 'jaw', 'jaw', 'mic'] };
+const RAIN = [['🍌', 'bananas'], ['🦆', 'ducks'], ['🧦', 'socks'], ['🍩', 'doughnuts'], ['🐟', 'fish'], ['🎈', 'balloons'], ['🥕', 'carrots'], ['🍕', 'slices of pizza'], ['🌵', 'cactuses'], ['👑', 'crowns']];
+// 'mini' gets swapped for a minigame. They all come out once before any comes out again
+const PLAN = { quick: ['beat', 'mini', 'pin', 'mini', 'penny', 'mini', 'jaw', 'mic'], full: ['beat', 'mini', 'pin', 'penny', 'mini', 'beat', 'jaw', 'mini', 'penny', 'pin', 'mini', 'beat', 'jaw', 'mini', 'mic'] };
 
-// ---------- who gets what ----------
-// right wins the number and wrong loses it. On maps and sizes, the closest half win (rounded up) and the rest lose, but nobody loses for being bang on
-function judge(q, L, lvl) {
-  const d = {}, lost = l => -(l.risk ?? l.stake); if (q.opts) for (const l of L) d[l.p] = l.pick === q.a ? l.stake : lost(l);
-  else { const n = L.length, h = n + 1 >> 1; for (const l of L) {
-    const better = L.filter(x => x.err < l.err - 1e-9).length, worse = L.filter(x => x.err > l.err + 1e-9).length;   // people who tie get treated the same, so a tie across the middle is worth nothing
-    l.bang = q.at ? l.err <= LEVEL[lvl].near : l.err <= Math.log10(1 + LEVEL[lvl].exact); d[l.p] = n - worse <= h || l.bang ? l.stake : better >= h ? lost(l) : 0;
-  } }
-  return d;
+// ---------- typing your answer in ----------
+// Type a bit of the title or the singer and it finds the rest. It copes with bad spelling
+const flat = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’‘.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const same = (a, b) => plain(String(a)) === plain(String(b));
+let shelf; const shelves = () => shelf ||= {
+  beat: SONGS.map(s => ({ t: s.t, s: s.a, f: s.f, k: flat(s.t), w: flat(s.t).split(' '), x: flat(s.a).split(' ') })),
+  penny: [...new Set(PENNY.flatMap(p => p.opts))].map(t => ({ t, s: '', f: 1, k: flat(t), w: flat(t).split(' '), x: [] })),
+};
+function slips(a, b, max) {   // is a within this many slips of the start of b?
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) r[j] = Math.min(row[j] + 1, r[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = r; }
+  return Math.min(...row.slice(Math.max(0, a.length - max))) <= max;
 }
-// what you can win on the last one: play it safe, go halves, or enough to win the whole thing. You can't lose more than you've got, or 400 if you've got less than that
-const risk = (n, mine) => Math.min(n, Math.max(400, mine));
-function stakes(mine, all) { const top = Math.max(...all), high = Math.max(400, mine, mine < top ? top - mine + 50 : 0), r = n => Math.round(n / 50) * 50, o = [200, Math.max(250, r(high / 2)), Math.max(300, r(high))]; if (risk(o[1], mine) === risk(o[2], mine)) o.splice(1, 1); return o; }
-// level on points? The closer pin on the last question takes it. If there's nothing between them it's a draw
-const offBy = (near, p) => near?.[p.id] ?? 1e9, ranked = (P, near) => [...P].sort((a, b) => b.score - a.score || offBy(near, a) - offBy(near, b)), champs = (r, near) => r.filter(p => p.score === r[0].score && offBy(near, p) === offBy(near, r[0]));
-const need = voters => Math.max(2, Math.ceil(voters / 2));   // how many have to spot the Rat to catch them
+function look(type, q, n = 5) {
+  const k = flat(q), t = k.split(' ').filter(Boolean); if (k.length < 2) return [];
+  const go = (hit, spare) => { const l = []; for (const e of shelves()[type]) { let sc = e.f, off = 0; for (const w of t) { if (e.w.some(x => hit(w, x))) sc += 14; else if (e.x.some(x => hit(w, x))) sc += 6; else if (++off > spare) { sc = -1; break; } } if (sc > 0) l.push([sc - off * 9 + (e.k === k ? 90 : e.k.startsWith(k) ? 40 : 0), e]); } return l; };
+  const memo = {}, near = (w, x) => (memo[w + ' ' + x] ??= w.length > 2 ? (x[0] === w[0] || w.length > 4 && (x[1] === w[1] || x[1] === w[0] || x[0] === w[1])) && slips(w, x, w.length > 6 ? 2 : 1) : x.startsWith(w));
+  let l = go((w, x) => x.startsWith(w), 0); if (!l.length) l = go(near, 0); if (!l.length && t.length > 2) l = go(near, 1);   // spelt right, then nearly right, then nearly right with a word that's just wrong
+  const seen = new Set(); return l.sort((a, b) => b[0] - a[0]).map(x => x[1]).filter(e => { const id = e.k + '|' + e.s; return !seen.has(id) && seen.add(id); }).slice(0, n);
+}
 
 // ---------- how the computer players think, for practising on your own ----------
-const SEE = [.3, .52, .72, .88, 1], NERVE = [.66, .62, .58, .54, .32];
+const SEE = [.3, .52, .72, .88, 1];
 function knows(p, q, lvl) {
   let k = q.type === 'jaw' ? .5 : q.type === 'penny' ? p.penny : p.pin;
-  if (q.type === 'beat') k = p.era > 2024 ? clamp(.92 - (2018 - q.song.y) * .017, .15, .92) : clamp(.97 - Math.abs(q.song.y - p.era) * .024, .15, .95);
-  if (q.deep) k *= .55; if (q.type !== 'jaw') k -= (lvl - 2) * .06;
+  if (q.type === 'beat') k = clamp(.1 + .9 * rings(p.era, q.song), .12, .95);
+  if (q.type !== 'jaw') k -= (lvl - 2) * .06;
   k += gauss() * .16; if (q.victim === p.id) k *= .5;
   return clamp(k, .05, .98);
 }
-function think(p, q, lvl, bet) {   // comes back with when they lock in, and what they say. null means they bottle it
-  const k = knows(p, q, lvl), me = { t: rnd(.25, .92) }; let c = .5, s = 0;
-  if (q.type === 'jaw') s = pick([0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4]);
-  else if (q.type === 'mic') { s = pick([1, 1, 2, 2, 3]); c = clamp(k * 1.05, .1, .97); }
-  else { for (; s < 5; s++) { c = clamp(k * 1.12 * SEE[s] + .08 + gauss() * .05, .25, .97); if (c > NERVE[s]) break; } if (s > 4) return null; }
-  me.s = s; if (bet) me.stake = bet;
-  if (q.opts) me.pick = Math.random() < c ? q.a : pick(q.opts.filter(o => o !== q.a));
-  else if (q.at) me.at = away(q.at, Math.min(15000, Math.exp(Math.log(150 + 5600 * (1 - c) ** 1.6) + gauss() * .75)), rnd(0, 6.28));
-  else { const w = q.walls[s]; me.guess = 10 ** clamp(Math.log10(q.v) + gauss() * [1.2, 1, .8, .6, .4][s], w[0], w[1]); }
-  return me;
+function think(p, q, lvl) {   // naming: a list of goes, each with when and whether they're right. Anything else: when they lock in, and where
+  const k = knows(p, q, lvl);
+  if (q.opts) { const l = []; for (let s = 0; s < 4; s++) { const c = k * SEE[s] + gauss() * .07; if (c < rnd(.4, .62)) continue; const ok = Math.random() < clamp(c * 1.2, .3, .95); l.push({ s, t: rnd(.2, .8), ok }); if (ok) return l; } l.push({ s: 4, t: rnd(.25, .8), ok: Math.random() < .25 + k * .7 }); return l; }
+  const t = rnd(.25, .9); if (q.at) return { t, at: away(q.at, Math.min(15000, Math.exp(Math.log(150 + 5600 * (1 - clamp(k * 1.05, .1, .97)) ** 1.6) + gauss() * .75)), rnd(0, 6.28)) };
+  return { t, guess: 10 ** clamp(Math.log10(q.v) + gauss() * .55 * (q.victim === p.id ? 1.4 : 1), ...q.gap) };
 }
 const BOTS = [{ id: 'nan', name: 'Nan', face: 'curls', era: 1965, pin: .6, penny: .72 }, { id: 'dad', name: 'Dad', face: 'beard', era: 1990, pin: .62, penny: .6 }, { id: 'mum', name: 'Mum', face: 'bob', era: 1993, pin: .6, penny: .62 }, { id: 'kid', name: 'Kid', face: 'cap', era: 2028, pin: .42, penny: .36 }];
 const YOUNG = () => new Date().getFullYear() + 1;   // era is the year you turned 14, or will do. Anyone who hasn't yet can have a head start
