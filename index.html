@@ -1162,7 +1162,10 @@ function quick(o) {
     if (wrong) return set('no' + s, `<div class="yes no"><b>Nope</b><span>You get another go at ${next}</span></div>`, () => buzzer([70, 50, 70])); if (sent) return set('sent', '<div class="yes"><b>Hmm</b><span>Checking</span></div>');
     if (my?.z >= s) return set('pass' + s, `<p class="how mid2">Waiting for it to drop to ${next}</p>`); if (o.hold) return set('hold', `<p class="how mid2">Hang on, ${list(typing) || 'somebody'}’s typing</p>`);
     set('go' + s, `<button class="buzz" id="buzz"><b>I know it!</b><small>for ${N[s]}</small></button><button class="b pass" id="pass">No idea, drop it</button>`, () => {
-      $('#buzz').onclick = () => { if (done >= s || box) return; act('buzz', { s: step }); type(step); draw(G); }; $('#pass').onclick = e => { if (done >= s) return; done = s; e.currentTarget.disabled = true; e.currentTarget.textContent = 'Drop it, then'; act('pass', { s }); }; });
+      const b = $('#buzz'), go = () => { if (done >= s || box) return; act('buzz', { s }); type(s); draw(G); }, r = b.getBoundingClientRect(); let mouse; b.onclick = go;
+      // you get the number that was up when your finger went down. If it drops before you let go this button's already been swapped for the next one, but it still hears you let go
+      b.ontouchend = e => { const t = e.changedTouches[0]; if (b.isConnected) return; e.preventDefault(); if (t.clientX > r.left && t.clientX < r.right && t.clientY > r.top && t.clientY < r.bottom) go(); };
+      b.onpointerdown = e => mouse = e.pointerType === 'mouse'; b.onmousedown = e => { if (mouse && !e.button) { e.preventDefault(); go(); } }; $('#pass').onclick = e => { if (done >= s) return; done = s; e.currentTarget.disabled = true; e.currentTarget.textContent = 'Drop it, then'; act('pass', { s }); }; });
   };
   return o => {
     for (const l of o.L) { const old = last.find(x => x.p === l.p), n = named(l.p); if (l.k && !stuck[l.p]) { stuck[l.p] = 1; stick(who(l.p)?.face, l.s); if (l.p !== ME.id && !first) say(`${n} got it for ${N[l.s]}!`); } else if (l.p !== ME.id && !first && l.o && !old?.o) say(`${n}’s typing…`); else if (l.p !== ME.id && !first && l.n > (old?.n ?? -1)) say(`${n} got it wrong`); } last = o.L;
