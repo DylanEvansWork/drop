@@ -15,11 +15,11 @@ function act(k, x = {}) {
   if (HOST) return HOST.mine(k, x); const same = /boing|allez/.test(k) && acts.find(x => x.k === k); if (same) return Object.assign(same, x);   // a kid hammering the screen can't hold up their own answer
   count = Math.max(count, you()?.a || 0) + 1; acts.push({ a: count, m: G.m, k, ...x }); post();
 }
-const post = () => ROOM?.send({ id: ME.id, ...(wanting ? { me: { name: ME.name, face: ME.face, era: ME.era }, got, act: acts[0] } : { hi: 1 }) });
+const post = () => ROOM?.send({ id: ME.id, c: Date.now(), ...(wanting ? { me: { name: ME.name, face: ME.face, era: ME.era }, got, act: acts[0] } : { hi: 1 }) });
 setInterval(() => { if (ROOM && (acts.length || !wanting || !(beat++ % 5))) post(); if (ROOM && you()) offlineSay(!ROOM.up ? 1 : Date.now() - heard > 8500 ? 2 : 0); }, 500);
 function ahead(p) {   // the host says what's coming up, so it's loaded before the clock starts
   if (HOST || !p || p.k === preK) return; preK = p.k; const done = () => { if (preK === p.k) { got = p.k; post(); } };
-  if (/^https:\/\/commons\.wikimedia\.org\//.test(p.img)) shot(p.img).then(done); else if (p.snd && loud) cue(p.snd).then(done); else done();
+  Promise.all([...(p.imgs || []).filter(u => /^https:\/\/commons\.wikimedia\.org\//.test(u)).map(shot), ...loud ? (p.snds || []).map(cue) : []]).then(done);
 }
 function offlineSay(how) { const el = $('#off'); el.hidden = !how; if (how) el.textContent = how === 2 ? `Can’t hear ${boss()}’s phone. Is it awake?` : 'No signal. Trying to get back on.'; }
 
@@ -34,14 +34,23 @@ function see(raw) {
   if (!HOST) {
     if (o.v === 'gone') return leave(`${boss()} closed the game.`); if (o.out.includes(ME.id)) return leave('You’ve been booted out. Harsh.');
     if (!you()) return knock(was); if (!wanting) { wanting = true; loud = !!ME.far; hush(); awake(); post(); }   // back after a refresh, and the host still knows them
+    const c = you().c; if (c && o.now) tune(+c[0], +c[1], +o.now);
     const a = you().a, n = acts.length; acts = acts.filter(x => x.a > a); if (n && acts.length && acts.length < n) post();
     ahead(o.pre);
   }
   if (editing && o.v === 'lobby') return update(o); editing = false;   // don't wipe the form while somebody's typing their name
   const key = o.boot + o.m, fresh = key !== drawn;
   if (fresh) { drawn = key; zs = 0; for (const f of tidy.splice(0)) f(); map?.remove(); map = null; stop(); $('#cover').hidden = true; if ($('#sheet').open && !/lobby/.test(o.v)) $('#sheet').close(); update = (VIEW[o.v] || VIEW.wait)(o, was?.boot === o.boot && was.m === o.m - 1 ? was : null) || (() => {}); }
-  update(o, fresh ? null : was); if (body.dataset.v === 'card') tide(); top3(o);
+  if (fresh) under(o); update(o, fresh ? null : was); if (body.dataset.v === 'card') tide(); top3(o);
   if (!fresh && was) for (const p of o.P) if (p.id !== ME.id && p.z > (was.P.find(x => x.id === p.id)?.z || 0)) { say(`${p.name}: ${shout(p.z)}`); buzzer(40); $('#next')?.animate(WOBBLE, { duration: 130, iterations: 3 }); }
+}
+
+// ----- the music underneath. Each round has its own, and it's quieter when you're trying to think. If there's a song to listen to, there's nothing under it -----
+const TUNES = { goose: 'goose', piano: 'piano', rain: 'rain', face: 'faces', eye: 'eyes', crumb: 'crumb', pin: 'travel', penny: 'think', jaw: 'think' };
+function under(o) {
+  const type = o.q?.type || o.type, own = TUNES[type], v = o.v; if (v === 'play') return bed(own || '', .26); if (v === 'mini') return bed(own || '', /goose|piano|crumb/.test(type) ? .5 : .32);
+  if (v === 'reveal' && o.snds) { bed(''); later(() => bed('party', .4), 28500); return; }   // it's playing the song
+  if (/last|rat|vote|ratted/.test(v)) return bed('sneaky', .45); if (/intro|load|reveal/.test(v)) return SONGY.includes(type) && v === 'load' ? bed('') : bed(own || 'party', .38); bed(v === 'table' ? 'scores' : v === 'end' ? 'win' : 'party', v === 'lobby' ? .42 : .5);
 }
 
 // ----- bits every screen uses -----
@@ -76,7 +85,6 @@ function run(el, left, T) {   // a bar that shrinks. It only gets nudged if it's
   el.animate([{ transform: `scaleX(${clamp(left / T, 0, 1)})` }, { transform: 'scaleX(0)' }], { duration: Math.max(1, left), fill: 'forwards' });
 }
 const confetti = (n = 70) => { const b = document.createElement('div'); b.className = 'bits'; b.innerHTML = Array.from({ length: n }, () => `<i style="left:${rnd(0, 100)}%;background:${pick(['#ff7aa8', '#4fc98a', '#ffb84a', '#66b8ff', '#ff7358', '#fff'])};animation-delay:${rnd(0, n / 50)}s;animation-duration:${rnd(1.8, 3.4)}s;--r:${rnd(-900, 900) | 0}deg${Math.random() < .5 ? ';border-radius:50%' : ''}"></i>`).join(''); body.append(b); tidy.push(() => b.remove()); };
-const GOOSE = '<svg viewBox="0 0 90 90" aria-hidden="true"><path d="M34 92V42a19 19 0 0 1 38 0c0 10-5 14-5 24v26z" fill="#fff" stroke="#1d1626" stroke-width="3.500"/><path d="M36 34 6 40l12 5-10 6 28 1z" fill="#ff9a1f" stroke="#1d1626" stroke-width="3" stroke-linejoin="round"/><circle cx="48" cy="36" r="3.500" fill="#1d1626"/></svg>';
 const GOOSE_PIC = GOOSE.replace('0 0 90 90', '0 0 82 92');
 const PIC = {
   beat: '<div class="disc on"><span>?</span></div>',
@@ -84,12 +92,17 @@ const PIC = {
   penny: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#d5803f" stroke="#1d1626" stroke-width="5"/><circle cx="50" cy="50" r="35" fill="none" stroke="#1d1626" stroke-width="3" stroke-dasharray="2 5"/><text x="50" y="66" text-anchor="middle" font-size="46" style="font-family:var(--show)" fill="#1d1626">1p</text></svg>',
   jaw: '<svg viewBox="0 0 100 100"><path d="M8 44a42 40 0 0 1 84 0v14a42 40 0 0 1-84 0z" fill="#ffe25e" stroke="#1d1626" stroke-width="5"/><circle cx="33" cy="33" r="5.500" fill="#1d1626"/><circle cx="67" cy="33" r="5.500" fill="#1d1626"/><path d="M27 50h46v18a23 24 0 0 1-46 0z" fill="#1d1626"/><path d="M34 77q16-13 32 0a23 24 0 0 1-32 0z" fill="#ff7aa8"/><path d="M33 50h34v7H33z" fill="#fff"/></svg>',
   mic: '<svg viewBox="0 0 100 100"><g transform="rotate(28 50 50)" stroke="#1d1626" stroke-width="5" stroke-linejoin="round"><path d="M40 44h20l-4 48H44z" fill="#3a3146"/><circle cx="50" cy="26" r="22" fill="#e9e4ee"/><path d="M29 27h42M50 5v42M34 11q16 15 32 0M34 41q16-15 32 0" fill="none" stroke-width="2.500"/></g></svg>',
-  goose: GOOSE_PIC, piano: PIANO, egg: EGG, rain: '<svg viewBox="0 0 100 100"><path d="M50 4C28 36 16 46 16 64a34 32 0 0 0 68 0C84 46 72 36 50 4z" fill="#8fd0ff" stroke="#1d1626" stroke-width="5"/><circle cx="38" cy="60" r="5" fill="#1d1626"/><circle cx="62" cy="60" r="5" fill="#1d1626"/><path d="M40 74q10 9 20 0" fill="none" stroke="#1d1626" stroke-width="5" stroke-linecap="round"/></svg>', face: face('cap', -1), eye: '<svg viewBox="0 0 100 100"><path d="M4 42Q50-4 96 42 50 88 4 42z" fill="#fff" stroke="#1d1626" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="42" r="17" fill="#4fb5e8" stroke="#1d1626" stroke-width="5"/><circle cx="50" cy="42" r="6.500" fill="#1d1626"/><path d="M78 62c-7 10-11 14-11 21a11 11 0 0 0 22 0c0-7-4-11-11-21z" fill="#8fd0ff" stroke="#1d1626" stroke-width="4.500"/></svg>',
+  double: '<svg viewBox="0 0 100 100"><g stroke="#1d1626" stroke-width="4"><circle cx="34" cy="38" r="31" fill="#1d1626"/><circle cx="34" cy="38" r="12" fill="#ff7aa8"/><circle cx="66" cy="62" r="31" fill="#463a56"/><circle cx="66" cy="62" r="12" fill="#ffe25e"/></g><path d="M60 4l6 9 10-3-3 10 9 6-10 4 2 10-9-5-7 8-2-11-10-1 8-7-5-9 10 2z" fill="#fff" stroke="#1d1626" stroke-width="3.500" stroke-linejoin="round"/></svg>',
+  needle: '<svg viewBox="0 0 100 100"><circle cx="42" cy="56" r="39" fill="#1d1626"/><circle cx="42" cy="56" r="27" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><circle cx="42" cy="56" r="14" fill="#ff3d3d" stroke="#fff" stroke-width="4"/><circle cx="86" cy="16" r="9" fill="#fff" stroke="#1d1626" stroke-width="5"/><path d="M86 20v34L64 72" fill="none" stroke="#1d1626" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  word: '<svg viewBox="0 0 100 100"><path d="M10 14h80a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H48L26 92V72H10a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" fill="#fff" stroke="#1d1626" stroke-width="5" stroke-linejoin="round"/><path d="M22 43v0M36 36v14M50 28v30M64 36v14M78 43v0" stroke="#1d1626" stroke-width="7" stroke-linecap="round"/></svg>',
+  crumb: '<svg viewBox="0 0 100 100"><path d="M16 40C2 34 6 10 26 10h48c20 0 24 24 10 30v44a7 7 0 0 1-7 7H23a7 7 0 0 1-7-7z" fill="#e2a553" stroke="#1d1626" stroke-width="5" stroke-linejoin="round"/><path d="M25 37c-10-4-8-18 4-18h42c12 0 14 14 4 18v45H25z" fill="#fbe8c8"/><path d="M96 42c-9 1-12 7-10 13-9 0-13 8-9 14-8 3-9 12-3 18h26z" fill="var(--fill)"/><path d="M85 40c0 6-2 11 1 15-9 0-13 8-9 14-8 3-9 12-3 21" fill="none" stroke="#1d1626" stroke-width="5" stroke-linejoin="round"/></svg>',
+  goose: GOOSE_PIC, piano: PIANO, rain: '<svg viewBox="0 0 100 100"><path d="M50 4C28 36 16 46 16 64a34 32 0 0 0 68 0C84 46 72 36 50 4z" fill="#8fd0ff" stroke="#1d1626" stroke-width="5"/><circle cx="38" cy="60" r="5" fill="#1d1626"/><circle cx="62" cy="60" r="5" fill="#1d1626"/><path d="M40 74q10 9 20 0" fill="none" stroke="#1d1626" stroke-width="5" stroke-linecap="round"/></svg>', face: face('cap', -1), eye: '<svg viewBox="0 0 100 100"><path d="M4 42Q50-4 96 42 50 88 4 42z" fill="#fff" stroke="#1d1626" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="42" r="17" fill="#4fb5e8" stroke="#1d1626" stroke-width="5"/><circle cx="50" cy="42" r="6.500" fill="#1d1626"/><path d="M78 62c-7 10-11 14-11 21a11 11 0 0 0 22 0c0-7-4-11-11-21z" fill="#8fd0ff" stroke="#1d1626" stroke-width="4.500"/></svg>',
   rat: '<svg viewBox="0 0 100 100"><path d="M76 74q20 4 18-14t-14-10" fill="none" stroke="#1d1626" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="28" r="16" fill="#ffb3c8" stroke="#1d1626" stroke-width="5"/><circle cx="66" cy="28" r="16" fill="#ffb3c8" stroke="#1d1626" stroke-width="5"/><path d="M12 52a33 30 0 0 1 66 0c0 18-14 36-33 36S12 70 12 52z" fill="#a9a2b6" stroke="#1d1626" stroke-width="5"/><circle cx="32" cy="50" r="5" fill="#1d1626"/><circle cx="58" cy="50" r="5" fill="#1d1626"/><path d="M39 64h12l-6 8z" fill="#ff7aa8" stroke="#1d1626" stroke-width="3" stroke-linejoin="round"/><path d="M28 68 4 64M28 74 6 80M62 68l22-5M62 74l20 5" stroke="#1d1626" stroke-width="2.500" stroke-linecap="round"/></svg>',
 };
 const HIT = {   // what whoever's in last place can do to somebody
   pin: ['Whose photo are you sticking your thumb over?', (a, b) => `${a.own} thumb is over ${b.own} photo this round.`],
-  penny: ['Whose clues are you nicking all the vowels from?', (a, b) => `${a.is} nicked all the vowels out of ${b.own} clues.`],
+  penny: ['Whose clues are you turning upside down?', (a, b) => `${a.is} turned ${b.own} clues upside down.`],
+  double: ['Who doesn’t get told if it’s the title or the singer?', (a, b) => `${a.is} hid half of ${b.own} instructions.`],
   jaw: ['Who’s got to guess everything in bananas?', (a, b) => `${b.is === 'you' ? 'You’ve' : `${b.is}’s`} got to guess in bananas. Blame ${a.is === 'You' ? 'yourself' : a.is}.`],
   mic: ['Whose map are you letting a goose loose on?', (a, b) => `${a.is} let a goose loose on ${b.own} map.`],
 };
@@ -126,6 +139,8 @@ function flag(m, f, at, draggable = false) {
 // ---------- songs, clues, maps and sizes, while you're playing them ----------
 // c is the bit they share: c.choose(x) says what you'd lock in, and c.lock() locks it
 const optHTML = (q, two) => `<div class="opts${two ? ' g2' : ''}">${q.opts.map((o, i) => `<button class="b" data-i="${i}"><span class="tt">${o}</span><small>${q.who?.[o] || ''}</small></button>`).join('')}</div>`;
+const HALF = { t: 'Song title', a: 'Who sings it' };
+const gaps = t => !t ? '' : `<span class="gaps${t.length > 24 ? ' lots' : ''}">${t.split(' ').map(w => `<span>${[...w].map(c => /[\p{L}\p{N}_]/u.test(c) ? `<i>${c === '_' ? '' : c}</i>` : `<u>${c}</u>`).join('')}</span>`).join('')}</span>`;   // how many letters there are
 const snug = () => {   // if there's a long answer they all shrink till it fits, and on a tiny phone the record makes way for them
   const l = $$('.tt'), out = () => l.some(t => t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1); for (const t of l) t.style.fontSize = ''; for (let s = 16; s > 10 && out(); s--) for (const t of l) t.style.fontSize = s / 16 + 'rem';
   stage.classList.remove('full'); if (stage.scrollHeight > stage.clientHeight + 2) stage.classList.add('full');
@@ -134,13 +149,17 @@ const lockHTML = (c, hint) => c.plays ? `<button class="b main" id="lock" disabl
 const SCREEN = {
   beat(q, c) {
     stage.innerHTML = c.top('Name the song', q.tag) + `<div class="deck big1"><${loud ? 'button' : 'div'} class="disc" id="disc"${loud ? ' aria-label="Hear it again"' : ''}><span id="sec"></span></${loud ? 'button' : 'div'}></div><div id="zone"></div>`;
-    let now = 1; if (loud) $('#disc').onclick = () => clip(q.snd, now, 0, .05);
-    return { step(s, T, o) { now = q.clip[s]; $('#sec').innerHTML = `${now}<small>sec</small>`; clip(q.snd, now, T > now * 2 + 1.8 ? now + 1 : 0); if (o.q.by) $('#sub').textContent = `It’s by ${o.q.by}`; } };   // short ones play twice if there's time
+    let now = 1; if (loud) $('#disc').onclick = () => clip(q.snds[0], now, 0, .05);
+    return { step(s, T, o) { now = q.clip[s]; $('#sec').innerHTML = `${now}<small>sec</small>`; clip(q.snds[0], now, T > now * 2 + 1.8 ? now + 1 : 0); if (o.q.by) $('#sub').textContent = `It’s by ${o.q.by}`; } };   // short ones play twice if there's time
   },
   penny(q, c) {
-    const txt = t => c.hit ? t.replace(/[aeiou]/gi, '').replace(/\s+/g, ' ') : t; let shown = 0;
-    stage.innerHTML = c.top('Who or what am I?', c.hit ? `${c.by.is} nicked your vowels` : '') + `<ul class="clues"></ul><div id="zone"></div>`;
-    return { step(s, T, o) { const u = $('.clues'); for (; shown <= s && o.q.clues?.[shown]; shown++) u.insertAdjacentHTML('beforeend', `<li>${txt(o.q.clues[shown])}</li>`); u.scrollTop = 9999; } };
+    let shown = 0; stage.innerHTML = c.top('Who or what is it?', `${q.tag}${c.hit ? `. ${c.by.is} flipped your clues` : ''}`) + `<p class="blank" id="blank"></p><ul class="clues${c.hit ? ' flip' : ''}"></ul><div id="zone"></div>`;
+    return { step(s, T, o) { const u = $('.clues'); for (; o.q.clues?.[shown]; shown++) u.insertAdjacentHTML('beforeend', `<li><span>${o.q.clues[shown]}</span></li>`); u.scrollTop = 9999; $('#blank').innerHTML = gaps(o.q.blank); } };
+  },
+  double(q, c) {   // two songs, and you've got to work out what they make
+    let sec = 1; const tag = loud ? 'button' : 'div'; stage.innerHTML = c.top('Smash them together', c.hit ? `${c.by.is} hid which bits you need` : 'One runs into the other') + `<div class="recs">${[1, 2].map(n => `<div><${tag} class="disc" id="rec${n}"${loud ? ` aria-label="Hear song ${n} again"` : ''}><span>${n}</span></${tag}><b>${c.hit ? 'Title or singer?' : HALF[q.k[n - 1]]}</b><small id="also${n}"></small></div>`).join('<em>+</em>')}</div><p class="blank" id="blank"></p><div id="zone"></div>`;
+    if (loud) for (const n of [1, 2]) $('#rec' + n).onclick = () => pair(q.snds, sec, .05, n);
+    return { step(s, T, o) { sec = q.clip[s]; pair(q.snds, sec); $('#blank').innerHTML = gaps(o.q.blank); (o.q.also || []).forEach((t, i) => put('#also' + (i + 1), t)); if (o.q.link) put('#sub', `The bit they share is “${o.q.link}”`); } };
   },
   pin(q, c) {
     stage.innerHTML = c.top('Where is this?', c.plays ? 'Closest pin wins. Pinch the map to zoom in' : 'Closest pin wins') + `<div class="shot"><div class="lens"><img alt="" src="${q.img}" style="--s:${LEVEL[q.lvl].zoom[0]};transform-origin:${+q.fx}% ${+q.fy}%;object-position:${+q.fx}% ${+q.fy}%">${c.hit ? THUMB : ''}</div>${c.hit ? `<b class="culprit">${c.by.own} thumb</b>` : ''}</div>` + (c.plays ? '<div class="map" id="map"></div>' : '') + lockHTML(c, 'Tap the map to drop your pin');
@@ -148,8 +167,8 @@ const SCREEN = {
   },
   mic(q, c) {
     stage.innerHTML = c.top('<span class="tight">Where’s the singer from?</span>', `Closest pin wins ${money(NUM[0] * 2)}.${c.hit ? ` Shoo ${c.by.own} goose.` : ''}`) + `<div class="deck"><${loud ? 'button' : 'div'} class="disc" id="disc"${loud ? ' aria-label="Play it from the start"' : ''}><span>?</span></${loud ? 'button' : 'div'}></div>` + (c.plays ? '<div class="over"><div class="map" id="map"></div></div>' : '') + lockHTML(c, 'Tap the map to drop your pin');
-    pinning(q, c); if (loud) $('#disc').onclick = () => clip(q.snd, 30, 0, .05); let on;
-    return { step() { if (!on) { on = true; clip(q.snd, 30); if (c.hit) goose($('.over'), c); } } };
+    pinning(q, c); if (loud) $('#disc').onclick = () => clip(q.snds[0], 30, 0, .05); let on;
+    return { step() { if (!on) { on = true; clip(q.snds[0], 30); if (c.hit) goose($('.over'), c); } } };
   },
   jaw(q, c) {
     const [a, b] = q.gap, help = q.lvl < 4 && !c.hit, say = v => c.hit ? bananas(v, q.u) : size(v, q.u, 3); let moved;
@@ -175,16 +194,30 @@ function pinning(q, c) {
     m.getCanvas().addEventListener('keydown', e => { if (e.key === 'Enter') put(m.getCenter()); });
   });
 }
-function goose(box, c) {   // it sits on your map till you shoo it off, and then it comes back
-  const g = document.createElement('button'); g.className = 'goose'; g.innerHTML = GOOSE; g.setAttribute('aria-label', 'Shoo the goose'); box.append(g);
-  const back = () => { if (!g.isConnected || c.over()) return; g.style.left = rnd(4, 46) + '%'; g.style.top = rnd(4, 40) + '%'; g.classList.add('up'); S.honk(); };
-  g.onclick = () => { S.honk(); g.classList.remove('up'); later(back, rnd(1600, 3600)); }; later(back, 700);
+function goose(box, c) {   // it gets in the way till you've shooed it off three times, and then it's had enough
+  const g = document.createElement('button'); let left = 3; g.className = 'goose'; g.innerHTML = GOOSE; g.setAttribute('aria-label', 'Shoo the goose'); box.append(g);
+  const back = () => { if (!g.isConnected || c.over()) return; g.style.left = rnd(16, 66) + '%'; g.style.top = rnd(4, 52) + '%'; g.classList.add('up'); if (left === 3) S.honk(); };
+  const shoo = e => { e?.preventDefault(); e?.stopPropagation(); if (!g.classList.contains('up')) return; g.classList.remove('up'); buzzer(20); if (--left > 0) later(back, rnd(1800, 3200)); else { S.honk(); say('It’s gone. Finally.'); later(() => g.remove(), 400); } };
+  g.onpointerdown = shoo; g.ontouchstart = e => { if (e.cancelable) e.preventDefault(); shoo(e); }; g.onclick = shoo; later(back, 700);   // iPhones lose clicks, so it goes as soon as you touch it
+}
+// ----- the box you type your answer into. It has to come up while your finger's still on the button, or an iPhone won't show you the keyboard -----
+function typebox({ head, type, ms, send, extra = '' }) {
+  const free = type === 'double', e = document.createElement('div'); let l = [], shut, live, T = 1, end = 0, till = 0, held = null, t;   // free: you type the whole thing yourself. held: you'd answered before the host said go
+  e.className = 'typing'; e.innerHTML = `<div class="in"><p class="typ">${head}</p>${ticker}${extra}<input id="said" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${free ? 'Type the whole thing' : type === 'penny' ? 'Start typing' : 'Title or singer'}"><div class="hits">${free ? '<button class="b main" id="done" disabled>Done</button><p class="how">Close enough counts. Spelling doesn’t matter.</p>' : `<p class="how">${type === 'penny' ? 'Type a bit of it, then tap the right one.' : 'Type a bit of the title or the singer, then tap the right one.'} Spelling doesn’t matter.</p>`}</div></div>`;
+  body.append(e); const inp = $('input', e), hits = $('.hits', e), vv = window.visualViewport, sit = () => { e.style.transform = vv.offsetTop > 1 ? `translateY(${vv.offsetTop}px)` : ''; }, both = f => { for (const k of ['scroll', 'resize']) vv?.[f](k, sit); }, close = () => { shut = true; clearTimeout(t); both('removeEventListener'); e.remove(); }; both('addEventListener'); inp.focus();   // an iPhone slides the page up under its keyboard, so this slides back down
+  const give = x => { if (shut) return; if (!live) { held = x; inp.disabled = true; hits.innerHTML = '<p class="how">Got that. Just checking who was first.</p>'; return; } close(); send(x); };
+  const clock = left => { left = Math.min(left, end - Date.now()); till = Date.now() + left; clearTimeout(t); t = setTimeout(() => give(free ? inp.value : ''), left); run($('.tick i', e), left, T); };
+  const start = (ms, say) => { if (live || shut) return; live = true; T = ms; end = Date.now() + ms * 2; if (say) $('.typ', e).innerHTML = say; if (held !== null) return give(held); clock(ms); };
+  inp.oninput = () => { if (live && till - Date.now() < T / 2) clock(T / 2); if (free) { $('#done').disabled = flat(inp.value).length < 2; return; }   // every letter buys slow thumbs a bit longer, up to twice the time
+    l = look(type, inp.value, 4); hits.innerHTML = l.length ? l.map((x, i) => `<button class="b" data-i="${i}">${x.t}<small>${x.s}</small></button>`).join('') : `<p class="how">${inp.value.trim().length < 2 ? 'Keep going.' : 'Nothing like that. Try another bit of it.'}</p>`; for (const b of $$('.b', hits)) b.onclick = () => give(l[b.dataset.i].t); };
+  inp.onkeydown = x => { if (x.key !== 'Enter') return; x.preventDefault(); if (free) { if (flat(inp.value).length > 1) give(inp.value); } else if (l.length === 1 || l[0] && l[0].k === flat(inp.value)) give(l[0].t); };
+  if (free) $('#done').onclick = () => give(inp.value); if (ms) start(ms); return { close, start };
 }
 const drawRail = N => { rail.dataset.n = G.P.length > 9 ? 3 : G.P.length > 5 ? 2 : 1; rail.innerHTML = NUM.map((n, i) => `<div class="z" style="--z:${i}"><b class="${N[0].length > 3 ? 'lg' : ''}">${N[i]}<i></i></b><div class="who"></div></div>`).join(''); };
 const zone = s => [...rail.children].forEach((z, i) => z.className = 'z' + (i === s ? ' on' : i < s ? ' off' : ''));
 const stick = (f, s) => rail.children[s]?.querySelector('.who').insertAdjacentHTML('beforeend', face(f, 0, 'pop'));
 
-const cover = (o, big) => { const c = $('#cover'), r = ROUND[o.q.type]; c.hidden = o.s >= 0; c.innerHTML = `<p>${o.i + 1 === o.of ? 'Last round' : `Round ${o.i + 1} of ${o.of}`}</p><h2>${big}</h2><p>${r.best ? `${r.best} wins ${money(nums(o.q)[0])}` : 'Name it before the number drops'}</p>`; return c; };
+const cover = (o, big) => { const c = $('#cover'), r = ROUND[o.q.type]; c.hidden = o.s >= 0; c.innerHTML = `<p>${o.i + 1 === o.of ? 'Last round' : `Round ${o.i + 1} of ${o.of}`}</p><h2>${big}</h2><p>${r.best ? `${r.best} wins ${money(nums(o.q)[0])}` : o.q.type === 'double' ? 'Smash them before the number drops' : 'Name it before the number drops'}</p>`; return c; };
 const topbit = tick => (h, sub) => `<div class="top"><h2 id="ask">${h}</h2><p class="tag" id="sub">${sub || ''}</p>${tick ? ticker : ''}</div>`;
 const put = (s, t) => { const e = $(s); if (e && e.textContent !== t) e.textContent = t; };
 const play = o => ROUND[o.q.type].kind === 'quick' ? quick(o) : closest(o);
@@ -193,15 +226,13 @@ const play = o => ROUND[o.q.type].kind === 'quick' ? quick(o) : closest(o);
 function quick(o) {
   const q = o.q, N = nums(q).map(money), stuck = {}; let step = -2, state = '', X, box, choice = null, soon, late, first = true, done = -1, last = o.L;   // done: the last number you've finished with
   body.dataset.v = 'play'; body.dataset.kind = 'quick'; stage.className = ''; colour(q.type); bar(ROUND[q.type].name, at(o)); level(0); drawRail(N);
-  const c = { plays: !!you(), hit: q.victim === ME.id, by: q.low && called(q.low, true), top: topbit() }; X = SCREEN[q.type](q, c); const full = cover(o, q.type === 'beat' ? 'Shhh' : 'Ready?');
-  const set = (k, html, f) => { if (state === k) return; state = k; $('#zone').innerHTML = html; f?.(); stage.classList.remove('full'); if (stage.scrollHeight > stage.clientHeight + 2) stage.classList.add('full'); };
-  const shutBox = () => { clearTimeout(box?.t); box?.remove(); box = null; };
+  const c = { plays: !!you(), hit: q.victim === ME.id, by: q.low && called(q.low, true), top: topbit() }; X = SCREEN[q.type](q, c); const full = cover(o, q.type === 'penny' ? 'Ready?' : 'Shhh');
+  const set = (k, html, f) => { if (state === k) return; state = k; $('#zone').innerHTML = html; f?.(); stage.classList.remove('full'); if (stage.scrollHeight > stage.clientHeight + 2) stage.classList.add('full'); const u = $('.clues'); if (u) u.scrollTop = 9999; };
+  const shutBox = () => { box?.close(); box = null; };
   const type = s => {   // typing it in. The number waits for you
-    const ms = o.q.type_ms, e = box = document.createElement('div'); e.className = 'typing'; e.innerHTML = `<div class="in"><p><b>${q.type === 'beat' ? 'What’s the song?' : 'What’s the answer?'}</b> For ${N[s]}</p>${ticker}<input id="said" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${q.type === 'beat' ? 'Title or singer' : 'Start typing'}"><div class="hits"><p class="how">${q.type === 'beat' ? 'Type a bit of the title or the singer, then tap the right one.' : 'Type a bit of it, then tap the right one.'} Spelling doesn’t matter.</p></div></div>`;
-    body.append(e); const inp = $('#said'), hits = $('.hits', e), send = t => { if (box !== e) return; shutBox(); done = s; act('say', { s, t }); draw(G); }; const end = Date.now() + ms * 2, clock = t => { t = Math.min(t, end - Date.now()); e.till = Date.now() + t; clearTimeout(e.t); e.t = setTimeout(send, t, ''); run($('.tick i', e), t, ms); }; inp.focus(); clock(ms); let l = [];
-    inp.oninput = () => { if (e.till - Date.now() < ms / 2) clock(ms / 2);   // every letter buys slow thumbs a bit longer, up to twice the time
-      l = look(q.type, inp.value, 4); hits.innerHTML = l.length ? l.map((x, i) => `<button class="b" data-i="${i}">${x.t}<small>${x.s}</small></button>`).join('') : `<p class="how">${inp.value.trim().length < 2 ? 'Keep going.' : 'Nothing like that. Try another bit of it.'}</p>`; for (const b of $$('.b', hits)) b.onclick = () => send(l[b.dataset.i].t); };
-    inp.onkeydown = x => { if (x.key === 'Enter') { x.preventDefault(); if (l.length === 1 || l[0] && l[0].k === flat(inp.value)) send(l[0].t); } };
+    const two = q.type === 'double', o = G, was = stage.querySelector('#blank')?.innerHTML || ''; box = typebox({ type: q.type, ms: q.type_ms, head: `<b>${two ? 'What do they make?' : q.type === 'beat' ? 'What’s the song?' : 'What’s the answer?'}</b> For ${N[s]}`,
+      extra: two ? `<p class="how need">${c.hit ? 'Song one, then song two' : [0, 1].map(i => !o.q.also?.[i] ? HALF[q.k[i]] : q.k[i] === 't' ? `Song ${o.q.also[i]}` : `who’s ${o.q.also[i]}`).join(' + ')}</p>${was && `<p class="blank">${was}</p>`}` : was && `<p class="blank">${was}</p>`,
+      send: t => { box = null; done = s; act('say', { s, t }); draw(G); } });
   };
   tidy.push(() => { shutBox(); clearTimeout(late); clearTimeout(soon); lv.classList.remove('soon'); });
   const lockIn = () => { if (!choice || done > 3) return; done = 4; $('#lock').disabled = true; $('#lock').textContent = 'Locked in'; for (const e of $$('.opts .b')) e.disabled = true; act('lock', { s: 4, ...choice }); };
@@ -210,10 +241,10 @@ function quick(o) {
     const my = o.L.find(l => l.p === ME.id), s = Math.max(0, step), next = N[s + 1], typing = o.L.filter(l => l.o && l.p !== ME.id).map(l => named(l.p)); if (step < 0) return set('early', '');
     if (!c.plays) return set('watch', '<p class="how">Answers go in on your phones.</p>'); if (my?.k) return set('got', `<div class="yes"><b>Got it!</b><span>${N[my.s]} points</span></div>${wait}`, () => { buzzer(60); confetti(24); });
     if (box) return set('typing', ''); const wrong = my && my.n >= s, sent = done >= s && !wrong && !(my?.z >= s);
-    if (step > 3) return wrong ? set('no4', `<div class="yes no"><b>Nope</b><span>Nothing this time</span></div>${wait}`, () => buzzer([70, 50, 70])) : set('opts', `${optHTML(o.q, q.type === 'penny')}${lockHTML(c, 'Last chance. Pick one')}`, () => {
+    if (step > 3) return wrong ? set('no4', `<div class="yes no"><b>${my.h ? 'Half right' : 'Nope'}</b><span>Nothing this time</span></div>${wait}`, () => buzzer([70, 50, 70])) : set('opts', `${optHTML(o.q, q.type === 'penny')}${lockHTML(c, 'Last chance. Pick one')}`, () => {
       put('#ask', 'It’s one of these'); snug(); $('#lock').onclick = lockIn; for (const b of $$('#zone .opts .b')) b.onclick = () => { if (done > 3) return; for (const x of $$('#zone .sel')) x.classList.remove('sel'); b.classList.add('sel'); choice = { pick: +b.dataset.i }; const k = $('#lock'); k.disabled = false; k.innerHTML = `Lock it in for ${N[4]}<small>Locks itself when time’s up</small>`; };
     });
-    if (wrong) return set('no' + s, `<div class="yes no"><b>Nope</b><span>You get another go at ${next}</span></div>`, () => buzzer([70, 50, 70])); if (sent) return set('sent', '<div class="yes"><b>Hmm</b><span>Checking</span></div>');
+    if (wrong) return set('no' + s, `<div class="yes no"><b>${my.h ? 'Half right!' : 'Nope'}</b><span>You get another go at ${next}</span></div>`, () => buzzer([70, 50, 70])); if (sent) return set('sent', '<div class="yes"><b>Hmm</b><span>Checking</span></div>');
     if (my?.z >= s) return set('pass' + s, `<p class="how mid2">Waiting for it to drop to ${next}</p>`); if (o.hold) return set('hold', `<p class="how mid2">Hang on, ${list(typing) || 'somebody'}’s typing</p>`);
     set('go' + s, `<button class="buzz" id="buzz"><b>I know it!</b><small>for ${N[s]}</small></button><button class="b pass" id="pass">No idea, drop it</button>`, () => {
       const b = $('#buzz'), go = () => { if (done >= s || box) return; act('buzz', { s }); type(s); draw(G); }, r = b.getBoundingClientRect(); let mouse; b.onclick = go;
@@ -222,7 +253,7 @@ function quick(o) {
       b.onpointerdown = e => mouse = e.pointerType === 'mouse'; b.onmousedown = e => { if (mouse && !e.button) { e.preventDefault(); go(); } }; $('#pass').onclick = e => { if (done >= s) return; done = s; e.currentTarget.disabled = true; e.currentTarget.textContent = 'Drop it, then'; act('pass', { s }); }; });
   };
   return o => {
-    for (const l of o.L) { const old = last.find(x => x.p === l.p), n = named(l.p); if (l.k && !stuck[l.p]) { stuck[l.p] = 1; stick(who(l.p)?.face, l.s); if (l.p !== ME.id && !first) say(`${n} got it for ${N[l.s]}!`); } else if (l.p !== ME.id && !first && l.o && !old?.o) say(`${n}’s typing…`); else if (l.p !== ME.id && !first && l.n > (old?.n ?? -1)) say(`${n} got it wrong`); } last = o.L;
+    for (const l of o.L) { const old = last.find(x => x.p === l.p), n = named(l.p); if (l.k && !stuck[l.p]) { stuck[l.p] = 1; stick(who(l.p)?.face, l.s); if (l.p !== ME.id && !first) say(`${n} got it for ${N[l.s]}!`); } else if (l.p !== ME.id && !first && l.o && !old?.o) say(`${n}’s typing…`); else if (l.p !== ME.id && !first && l.n > (old?.n ?? -1)) say(`${n} got it ${l.h ? 'half right' : 'wrong'}`); } last = o.L;
     if (o.s !== step) { const was = step; step = o.s; if (step >= 0) { full.hidden = true; level(step); zone(step); X.step(step, o.T / 1000, o); if (was >= 0) S.drop(); } }
     draw(o); if (step < 0) return; run($('.z.on b i'), o.left, o.T); clearTimeout(late); clearTimeout(soon); lv.classList.remove('soon');
     if (step < 4) { if (!o.hold) soon = setTimeout(() => { if (done < step) lv.classList.add('soon'); }, o.left - 1000); } else late = setTimeout(lockIn, Math.max(0, o.left - 60));   // whatever you'd picked goes in when the time's up
@@ -260,7 +291,7 @@ const VIEW = {
   },
   rules(o) {
     const y = o.young.map(id => id === ME.id ? 'You' : named(id)); colour('beat'); bar('Drop');
-    card(`<h2>How it works</h2><ol class="steps"><li><span><b>${o.of} rounds</b> of songs, photos, clues and minigames.</span></li><li><span><b>The better you do, the more you get.</b> The prizes are the same every round.</span></li></ol>${prizes(0, 'place', 5)}<ol class="steps" style="counter-reset:n 2"><li><span><b>You can’t lose points,</b> and the last round’s worth double.</span></li><li><span><b>Most points at the end wins.</b></span></li></ol>${y.length ? `<p class="tag">${list(y)} start${y.length > 1 || y[0] === 'You' ? '' : 's'} on ${money(who(o.young[0])?.score || 0)}, for being under 14.</p>` : ''}${readyFoot()}`); return readyUp(o);
+    card(`<h2>How it works</h2><ol class="steps"><li><span><b>${o.of} rounds</b> of songs, photos, clues and minigames.</span></li><li><span><b>The better you do, the more you get.</b> These are the prizes nearly every time.</span></li></ol>${prizes(0, 'place', 5)}<ol class="steps" style="counter-reset:n 2"><li><span><b>You can’t lose points,</b> and the last round’s worth double.</span></li><li><span><b>Most points at the end wins.</b></span></li></ol>${y.length ? `<p class="tag">${list(y)} start${y.length > 1 || y[0] === 'You' ? '' : 's'} on ${money(who(o.young[0])?.score || 0)}, for being under 14.</p>` : ''}${readyFoot()}`); return readyUp(o);
   },
   table(o) {   // who's winning, by how much, and how far off it you are
     const on = o.P.filter(p => p.on), l = [...on].sort((a, b) => b.score - a.score), before = [...on].sort((a, b) => (o.was[b.id] ?? 0) - (o.was[a.id] ?? 0)), me = you(), top = l.filter(p => p.score === l[0].score), slow = !matchMedia('(prefers-reduced-motion:reduce)').matches, tell = me && o.left === 1 ? needed(on, me) : ''; colour('penny'); bar('Scores', o.left > 1 ? `${o.left} rounds left` : 'One round left');
@@ -293,7 +324,7 @@ const VIEW = {
   intro(o) {
     const r = ROUND[o.type], h = o.who && HIT[o.type], on = o.P.filter(p => p.on), me = you(), n = on.length; colour(o.type); bar(o.last ? 'Last round' : `Round ${o.i + 1}`, o.last ? '' : `of ${o.of}`);
     card(`<div class="titl"><h2 class="big">${r.name}</h2>${h ? '' : `<div class="pic">${PIC[o.type]}</div>`}</div>${h ? `<div class="hit${o.who === ME.id ? ' me' : ''}">${face(who(o.who)?.face, -1)}<p>${h[1](called(o.low, true), called(o.who))}${o.who === ME.id ? ' Unlucky.' : ''}</p></div>` : ''}<ol class="steps">${r.how(LEVEL[o.lvl]).map(t => `<li><span>${t}</span></li>`).join('')}</ol>
-      <div class="pay"><h3>${r.kind === 'quick' ? 'You win whatever number it’s on' : `${r.best} wins`}</h3>${prizes(o.last, r.kind, n)}${r.kind === 'quick' ? '<p>Get it wrong and you just wait for the next number.</p>' : ''}</div>${readyFoot()}`, 2.6); if (o.who === ME.id) buzzer([80, 60, 80]); return readyUp(o);
+      <div class="pay"><h3>${r.pay || (r.kind === 'quick' ? 'You win whatever number it’s on' : `${r.best} wins`)}</h3>${r.each ? `<div class="prizes solo"><div><b>${money(o.last ? r.each * 2 : r.each)}</b></div></div>` : prizes(o.last, r.kind, n)}${r.kind === 'quick' ? '<p>Get it wrong and you just wait for the next number.</p>' : ''}</div>${readyFoot()}`, 2.6); if (o.who === ME.id) buzzer([80, 60, 80]); return readyUp(o);
   },
   last(o) {
     const [ask] = HIT[o.type], me = o.low === ME.id, rest = o.P.filter(p => p.on && p.id !== o.low); colour(o.type); bar('Drop', at(o));
@@ -323,7 +354,7 @@ const VIEW = {
     colour(o.type); bar(ROUND[o.type].name, at(o)); Object.values(o.d).some(x => x > 0) ? S.win() : S.lose();
     card(`<div class="top res"><div><h2 class="ans${o.head[0].length > 16 ? ' long' : ''}">${o.head[0]}</h2><p>${o.head[1]}</p></div>${me ? `<b class="stamp ${n > 0 ? 'up' : ''}">${n ? plus(n) : 0}</b>` : ''}</div>${o.at ? '<div class="map" id="map"></div>' : ''}
       <div class="rows">${order.map(p => { const x = o.d[p.id]; return `<div class="row${quickie ? '' : ' rank'}${p.id === ME.id ? ' me' : ''}">${quickie ? '' : `<em>${o.place[p.id] === undefined ? '' : nth(o.place[p.id])}</em>`}${face(p.face, Math.sign(x || 0))}<b>${p.name}</b><i class="${x > 0 ? 'up' : ''}">${x ? plus(x) : '0'}</i><small>${o.did[p.id]}</small></div>`; }).join('')}</div>
-      ${o.song ? `<p class="src"><a href="https://music.apple.com/gb/song/${+o.song}" target="_blank" rel="noopener">Hear all of it on Apple Music</a></p>` : o.by ? `<p class="src">Photo: ${o.by}, Wikimedia Commons</p>` : ''}${foot(o.rat ? 'Who was the Rat?' : o.last ? 'Who won?' : 'See the scores')}`, 4.35);
+      ${o.song?.length ? `<p class="src">${o.song.map((id, i) => `<a href="https://music.apple.com/gb/song/${+id}" target="_blank" rel="noopener">Hear all of ${o.song.length > 1 ? ['the first one', 'the second one'][i] : 'it'} on Apple Music</a>`).join('. ')}</p>` : o.by ? `<p class="src">Photo: ${o.by}, Wikimedia Commons</p>` : ''}${foot(o.rat ? 'Who was the Rat?' : o.last ? 'Who won?' : 'See the scores')}`, 4.35);
     if (n) buzzer(40); if (n >= N[0]) confetti(30);
     if (o.at) drawMap($('#map'), true, 3, m => {   // everyone's pins, and how far off they were
       const end = [o.at[1], o.at[0]], box = new maplibregl.LngLatBounds(end, end), lines = [];
@@ -331,7 +362,7 @@ const VIEW = {
       const spot = document.createElement('div'); spot.className = 'spot'; new maplibregl.Marker({ element: spot }).setLngLat(end).addTo(m); m.fitBounds(box, { padding: { top: 56, bottom: 26, left: 32, right: 32 }, maxZoom: 6, duration: 0 });
       m.on('load', () => m.addLayer({ id: 'far', type: 'line', source: { type: 'geojson', data: { type: 'MultiLineString', coordinates: lines } }, paint: { 'line-color': '#1d1626', 'line-width': 2.5, 'line-dasharray': [2, 1.6] } }));
     });
-    if (o.snd) later(() => clip(o.snd, 28), 200);
+    if (o.snds) later(() => o.snds.length > 1 ? pair(o.snds, 13) : clip(o.snds[0], 28), 200);
   },
   end(o) {
     const r = ranked(o.P.filter(p => p.on), o.near), ch = champs(r, o.near), draw = ch.length > 1, level = !draw && r[1]?.score === r[0].score, pos = r.findIndex(p => p.id === ME.id), mine = ch.some(p => p.id === ME.id), top = r.slice(0, 3), hi = Math.max(1, r[0].score), lo = Math.min(0, ...top.map(p => p.score)), wins = r[0].w > 1 && !draw ? ` That’s ${r[0].w} wins ${pos ? `for ${r[0].name} ` : ''}tonight.` : '';
@@ -361,12 +392,14 @@ function menu() {
     ${inGame && HOST && G.v !== 'lobby' ? `<fieldset><legend>How hard?</legend>${levels()}<p>Kicks in from the next round.</p></fieldset><div class="two"><button class="b" id="skip">Skip this round</button><button class="b" id="stopit">End this game</button></div>` : ''}
     ${rest.length ? `<fieldset><legend>Boot someone out</legend><div class="boot">${rest.map(p => `<button class="b" data-boot="${p.id}">${face(p.face)}<span>${p.name}</span></button>`).join('')}</div></fieldset>` : ''}
     <fieldset><legend>Writing</legend><div class="seg"><button data-b="" aria-pressed="${!big}">Normal</button><button data-b="1" aria-pressed="${big}">Bigger</button></div></fieldset>
+    ${loud ? `<fieldset><legend>Background music</legend><div class="seg"><button data-m="1" aria-pressed="${keep.get('tunes') !== 0}">On</button><button data-m="0" aria-pressed="${keep.get('tunes') === 0}">Off</button></div></fieldset>` : ''}
     ${inGame ? `<button class="b" id="bye">${HOST && !HOST.solo ? 'Close the game for everyone' : 'Leave the game'}</button>` : ''}<p class="src">${CREDITS}</p>`);
   if ($('#qr2')) drawQR($('#qr2'), G.code); if ($('#lvl', s)) wireLevels(s); if ($('#skip')) { twice($('#skip'), () => { s.close(); HOST.skip = true; HOST.went = true; HOST.ring(); }); twice($('#stopit'), () => { s.close(); HOST.quit(); }); }
   for (const b of $$('[data-boot]', s)) twice(b, () => { HOST.kick(b.dataset.boot); s.close(); }); for (const b of $$('[data-b]', s)) b.onclick = () => { keep.set('big', +b.dataset.b); fit(); for (const x of $$('[data-b]', s)) x.setAttribute('aria-pressed', x === b); };
+  for (const b of $$('[data-m]', s)) b.onclick = () => { keep.set('tunes', +b.dataset.m); if (G) under(G); for (const x of $$('[data-m]', s)) x.setAttribute('aria-pressed', x === b); };
   if ($('#bye')) twice($('#bye'), async () => { s.close(); if (HOST) { HOST.solo ? HOST.close() : await HOST.shutUp(); home(); } else { const r = ROOM; ROOM = null; r?.send({ id: ME.id, bye: 1 }); await sleep(250); r?.close(); leave(); } });
 }
-const CREDITS = 'Song clips are Apple’s own 30 second previews. Chart history is from Wikipedia (CC BY-SA). Photos are from Wikimedia Commons, credited on each answer. The map is OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. Where singers come from is from Wikidata.';
+const CREDITS = 'Song clips are Apple’s own 30 second previews. Chart history is from Wikipedia (CC BY-SA). Photos are from Wikimedia Commons, credited on each answer. The map is OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. Where singers come from is from Wikidata. The background music is clips too. Sound effects are from Wikimedia Commons: goose by Ryan Hodnett (CC BY-SA 4.0), drums by Cln (CC BY-SA 3.0), bell by TeWeBs (CC BY-SA 4.0), and gong, drum roll and applause, which are free for anyone.';
 const address = code => location.origin + location.pathname.replace(/index\.html$/, '') + '#' + code;
 async function drawQR(el, code) { try { await getQR(); const q = qrcode(0, 'M'); q.addData(address(code)); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 2} ${y + 2}h1v1h-1z`; el.innerHTML = `<svg viewBox="0 0 ${n + 4} ${n + 4}" role="img" aria-label="Scan to join" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 4}v${n + 4}H0z"/><path fill="#1d1626" d="${d}"/></svg>`; } catch { el.hidden = true; } }
 async function share(e) {
@@ -408,7 +441,7 @@ async function join(code) {
   const room = ROOM = new Room(code, 'player', (o, from) => { if (from === 'host' && ROOM === room && o.P) see(o); }); await room.ready;
   await sleep(8000); if (ROOM === room && !G) $('.how').innerHTML = room.up ? `Can’t find a game called ${code}. Check the code on the host’s screen, and make sure their phone’s awake.` : 'Can’t get online. Check your signal.';
 }
-function leaveQuietly() { editing = false; ROOM?.close(); ROOM = null; wanting = false; acts = []; got = preK = ''; for (const f of tidy.splice(0)) f(); map?.remove(); map = null; stop(); offlineSay(0); $('#cover').hidden = true; if ($('#sheet').open) $('#sheet').close(); }
+function leaveQuietly() { editing = false; ROOM?.close(); ROOM = null; wanting = false; acts = []; got = preK = ''; for (const f of tidy.splice(0)) f(); map?.remove(); map = null; stop(); bed(''); offlineSay(0); $('#cover').hidden = true; if ($('#sheet').open) $('#sheet').close(); }
 function leave(why) { leaveQuietly(); keep.set('at', null); if (location.hash) history.replaceState(null, '', location.pathname + location.search); home(why); }
 
 // ---------- the start screen ----------

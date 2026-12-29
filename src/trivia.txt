@@ -1,642 +1,1216 @@
-# Trivia. One block each: how hard (1 easy, 2 hard, 3 evil) | the answer | three wrong ones, then five clues from hardest to easiest.
-1 | Lego | Ikea | Volvo | Nokia
+# Penny Drop. tier (1 easy, 2 hard, 3 evil) | what sort of thing it is | answer | three wrong ones, then five clues, hardest first. You start with two of them
+1 | A film | Frozen | Moana | Brave | Tangled
+I came out in 2013, and made over a billion dollars.
+I’m loosely based on a Hans Christian Andersen story.
+There’s a reindeer called Sven in me.
+Every parent was sick of my big song by 2014.
+Two sisters, a snowman called Olaf and a lot of ice.
+
+1 | A film | Jaws | Deep Blue Sea | The Meg | Free Willy
+My star broke down so often that they hardly showed it.
+I came out in 1975, and pretty much invented the summer blockbuster.
+Somebody in me decides they need a bigger boat.
+My scary music’s mostly two notes.
+There’s a massive shark in me.
+
+1 | A film | Jurassic Park | King Kong | Godzilla | Avatar
+My scariest roar’s partly a baby elephant.
+I came out in 1993, and I was a book first.
+A mosquito stuck in amber starts all the trouble.
+Kids hide from me in a kitchen.
+It’s a theme park where the dinosaurs get out.
+
+1 | A film | The Lion King | Madagascar | The Jungle Book | Tarzan
+Elton John did my songs.
+I’m a bit like Hamlet, but with more fur.
+One of my songs means “no worries” in Swahili.
+My baddie’s called Scar.
+Simba grows up and gets his own back.
+
+1 | A film | Toy Story | Cars | Up | Monsters, Inc.
+I was the first full-length film made entirely on computers.
+I came out in 1995, and I’ve had a few sequels since.
+Somebody in me doesn’t know he’s not real.
+There’s a cowboy with a string in his back.
+Woody and Buzz Lightyear are in me.
+
+1 | A film | The Wizard of Oz | Mary Poppins | Chitty Chitty Bang Bang | The Sound of Music
+I came out in 1939.
+I start off brown, and then everything goes colour.
+A tornado kicks it all off.
+There’s a little dog called Toto in me.
+Follow the yellow brick road.
+
+1 | A film | Home Alone | Elf | The Grinch | Gremlins
+I came out in 1990, and I’m on telly every December.
+The kid in me’s eight, and better at traps than most armies.
+A family’s off to Paris, and nobody counts properly.
+Two burglars get hit with everything in the house.
+Kevin gets left behind at Christmas.
+
+1 | A film | Star Wars | Star Trek | Dune | Flash Gordon
+My first film’s actually number four.
+I came out in 1977, and hardly anybody thought I’d do well.
+Loads of my desert was really Tunisia.
+There’s a very hairy co-pilot called Chewbacca.
+Lightsabers, Yoda and Darth Vader.
+
+1 | A film | Grease | Dirty Dancing | Saturday Night Fever | Footloose
+I came out in 1978, but I’m set in the 1950s.
+Some of my teenagers were nearer thirty.
+The girls are the Pink Ladies and the boys are the T-Birds.
+They race cars down a big concrete river.
+John Travolta and Olivia Newton-John are in me.
+
+1 | A film | E.T. | Close Encounters of the Third Kind | Men in Black | WALL-E
+I was the biggest film in the world for about ten years.
+Drew Barrymore was in me when she was little.
+My star badly needs to make a phone call.
+There’s a bike flying past the moon.
+A lost alien makes friends with a boy called Elliott.
+
+1 | A character | Paddington Bear | Winnie-the-Pooh | Rupert Bear | Sooty
+I was named after a railway station.
+I arrived with a label round my neck.
+I’m from darkest Peru.
+I live with the Browns.
+I’m a bear in a duffle coat who loves marmalade.
+
+1 | A character | Mickey Mouse | Donald Duck | Bugs Bunny | Tom and Jerry
+I was nearly called Mortimer.
+I got famous on a steamboat in 1928.
+I’ve got a dog called Pluto.
+My girlfriend’s called Minnie.
+I’m the face of Disney, and I’ve got big round ears.
+
+1 | A character | Super Mario | Sonic the Hedgehog | Pac-Man | Donkey Kong
+I started out in 1981, when I was called Jumpman.
+I was named after a landlord.
+I’ve got a brother in green.
+I eat mushrooms and stamp on turtles.
+I’m a plumber with a moustache and a red cap.
+
+1 | A character | Homer Simpson | Peter Griffin | Fred Flintstone | Shaggy
+I’ve been to space, and I’ve won a Grammy.
+I work at a nuclear power station, which is worrying.
+I’m usually at Moe’s.
+I like doughnuts and beer.
+I’m yellow, and my son’s called Bart.
+
+1 | A character | Father Christmas | The Easter Bunny | The Tooth Fairy | Jack Frost
+I’m based on a bishop from what’s now Turkey.
+I’ve got staff, but I do the deliveries myself.
+I only work one night a year.
+I get a mince pie, and I never wash up.
+I come down the chimney with presents.
+
+1 | A character | Scooby-Doo | Snoopy | Gromit | Lassie
+I’m a Great Dane.
+I’ve been on telly since 1969.
+I’ll do anything for a snack.
+My best mate’s called Shaggy.
+I solve mysteries with a gang in a van.
+
+1 | A TV show | Friends | The Big Bang Theory | Frasier | How I Met Your Mother
+I ran from 1994 to 2004.
+There’s an orange sofa in nearly every episode.
+Somebody gets a turkey stuck on their head.
+There’s a song in me about a smelly cat.
+Ross, Rachel, Monica, Chandler, Joey and Phoebe.
+
+1 | A TV show | Strictly Come Dancing | The X Factor | Dancing on Ice | Britain’s Got Talent
+I’m named after an Australian film and an old BBC show.
+I started in 2004, and I’m on every autumn.
+Bruce Forsyth used to host me.
+You win a glitterball.
+Celebrities learn to waltz, and judges hold up numbers.
+
+1 | A TV show | The Great British Bake Off | MasterChef | Come Dine with Me | Ready Steady Cook
+I started in 2010, and changed channels in 2017.
+A handshake’s worth more than the prize.
+The winner gets a cake stand.
+It all happens in a big white tent.
+Nobody wants a soggy bottom.
+
+1 | A TV show | Doctor Who | Red Dwarf | Thunderbirds | Blake’s 7
+My first episode went out the day after President Kennedy was shot.
+My main character keeps turning into somebody else.
+My spooky theme tune’s been going since 1963.
+Everyone travels in a police box.
+Daleks. Lots of Daleks.
+
+1 | A TV show | Only Fools and Horses | Fawlty Towers | Dad’s Army | Blackadder
+More than 24 million people watched my Christmas special in 1996.
+Somebody falls through a bar without looking.
+I’m set in Peckham.
+There’s a yellow van with three wheels.
+Del Boy and Rodney are in me.
+
+1 | A TV show | Peppa Pig | Bluey | Postman Pat | Bob the Builder
+I’ve got my own theme park in Hampshire.
+Kids in America started talking British because of me.
+Everybody’s house is on top of a hill.
+There’s a little brother called George who loves dinosaurs.
+I love jumping in muddy puddles.
+
+1 | A TV show | The Traitors | Big Brother | Love Island | Taskmaster
+The idea’s from the Netherlands.
+The British one’s in a castle in Scotland.
+Claudia Winkleman’s the host.
+People get murdered, but only by letter.
+The Faithfuls try to work out who’s lying.
+
+1 | A TV show | Countdown | Mastermind | Blockbusters | Pointless
+I was the first thing ever shown on Channel 4.
+The idea’s French.
+Carol Vorderman did my sums for 26 years.
+Everybody can hum my clock.
+Letters, numbers and a conundrum.
+
+1 | Food and drink | Marmite | Vegemite | Bovril | Nutella
+I’m made from what’s left over after brewing beer.
+I’m named after a French cooking pot.
+I’m from Burton upon Trent.
+I go on toast, very thinly.
+You either love me or hate me.
+
+1 | Food and drink | Pizza | Pasta | Lasagne | Garlic bread
+One sort of me’s named after a queen.
+I’m from Naples.
+People fall out over whether fruit’s allowed on me.
+I often turn up on a moped.
+I’m round, I come in a square box, and you eat me in triangles.
+
+1 | Food and drink | Fish and chips | A Sunday roast | A full English breakfast | Bangers and mash
+I wasn’t rationed in the Second World War.
+I used to come wrapped in newspaper.
+Seagulls love me.
+I’m traditional on a Friday.
+I’m covered in batter, salt and vinegar.
+
+1 | Food and drink | Baked beans | Mushy peas | Spaghetti hoops | Rice pudding
+Fortnum & Mason sold me first in Britain, as something posh.
+Whatever my name says, I’m cooked in the tin.
+I’m famously musical.
+I’m in most fry-ups.
+I’m in tomato sauce, and I’m lovely on toast.
+
+1 | Food and drink | Chocolate | Coffee | Toffee | Ice cream
+The Aztecs used the beans I’m made from as money.
+I’m poisonous to dogs.
+Switzerland and Belgium are very proud of me.
+I turn up as eggs once a year.
+I’m milk, dark or white, and I melt in your pocket.
+
+1 | Food and drink | A potato | A carrot | An onion | A turnip
+I was the first vegetable grown in space.
+I’m from South America.
+I’ve got eyes, but I can’t see.
+You can power a clock with me.
+Mash me, roast me or turn me into chips.
+
+1 | Food and drink | Popcorn | Crisps | Nachos | Peanuts
+People in Peru were eating me thousands of years ago.
+There’s a tiny bit of water in me, and that’s what does it.
+I jump when I’m hot.
+I’m sweet or salty.
+You eat me at the cinema.
+
+1 | An animal | A hedgehog | A badger | A mole | A squirrel
+I’ve got about 5,000 of something sharp.
+Milk’s actually bad for me.
+I sleep right through the winter.
+Check for me before you light a bonfire.
+I roll up into a spiky ball.
+
+1 | An animal | A sloth | A koala | A tortoise | A panda
+I only go to the toilet about once a week.
+Stuff grows in my fur, so I look a bit green.
+I’m much better at swimming than walking.
+I hang upside down in trees.
+I’m famous for being really, really slow.
+
+1 | An animal | A flamingo | A peacock | A swan | A parrot
+A group of us is called a flamboyance.
+I’m grey when I hatch.
+I eat with my head upside down.
+I sleep standing on one leg.
+I’m pink because of what I eat.
+
+1 | An animal | A polar bear | A walrus | An arctic fox | A snowy owl
+My skin’s actually black.
+I can smell a seal from miles away.
+I never meet penguins.
+I live in the Arctic.
+I’m big and white, and I used to be in Fox’s mint adverts.
+
+1 | An animal | A camel | A llama | A donkey | An ostrich
+I’ve got three eyelids on each eye.
+I can drink a bathful of water in about a quarter of an hour.
+I’m really grumpy, and I spit.
+They call me the ship of the desert.
+I’ve got a hump, or two.
+
+1 | An animal | A bat | An owl | A moth | A flying squirrel
+About a fifth of all the kinds of mammal are my lot.
+I’m the only mammal that can properly fly.
+I find my way by shouting and listening.
+I sleep upside down.
+Dracula turns into me.
+
+1 | An animal | A snail | A slug | A worm | A crab
+I’ve got thousands of teeth.
+My eyes are on stalks.
+The French have me with garlic butter.
+I leave a silvery trail.
+I carry my house on my back.
+
+1 | An animal | A kangaroo | A wallaby | An emu | A koala
+I can’t really go backwards.
+My baby’s about the size of a jellybean when it’s born.
+I’m on the back of a lot of planes.
+I’m good at boxing.
+I hop about with a baby in my pocket.
+
+1 | A place | Paris | Rome | Madrid | Brussels
+The Romans called me Lutetia.
+I’ve had the Summer Olympics three times.
+There’s a palace just down the road with a hall full of mirrors.
+They call me the City of Light.
+The Eiffel Tower’s here.
+
+1 | A place | Blackpool | Brighton | Scarborough | Skegness
+I’ve had electric trams since 1885.
+I’ve got three piers.
+My tower was copied off a more famous one.
+People come to see my lights every autumn.
+I’m by the sea in Lancashire, and I’ve got a Pleasure Beach.
+
+1 | A place | Stonehenge | Hadrian’s Wall | The Angel of the North | The Giant’s Causeway
+Somebody bought me at an auction in 1915 for £6,600.
+Some of my bits came from Wales.
+People turn up to watch the sunrise on the longest day.
+You can see me from the A303, usually in traffic.
+I’m a very old circle of stones.
+
+1 | A place | Japan | China | South Korea | Thailand
+I’ve got more than 14,000 islands.
+About one in ten people here are over 80.
+There’s a vending machine for nearly everything.
+My trains are famous for being on time.
+Sushi, sumo and Pokémon are from here.
+
+1 | A place | Egypt | Morocco | Greece | Turkey
+Sudan’s got more pyramids than me.
+Cats got treated like gods here.
+Nearly everybody lives near one river.
+Tutankhamun’s from here.
+The Sphinx is here.
+
+1 | A place | Australia | South Africa | Canada | Brazil
+I once lost a war against some emus.
+I’ve got more than twice as many sheep as people.
+Christmas is in the middle of summer here.
+My capital’s Canberra.
+Kangaroos, koalas and Neighbours.
+
+1 | A place | Buckingham Palace | Windsor Castle | The Tower of London | Kensington Palace
+I’ve got 775 rooms, and 78 of them are bathrooms.
+Queen Victoria was the first one to rule from here.
+I’m meant to have my own cash machine.
+You can tell who’s in from the flag.
+It’s where they change the guard.
+
+1 | A place | Wembley Stadium | Old Trafford | Twickenham | Anfield
+I’ve got 2,618 toilets.
+My arch is taller than Big Ben.
+Live Aid was here.
+England won the World Cup here in 1966, before I got rebuilt.
+It’s where the FA Cup final is.
+
+1 | A place | The North Pole | The South Pole | Greenland | Iceland
+There’s no land here.
+I only get one sunrise a year.
+Every way you walk from here is south.
+I’m in the middle of the Arctic.
+There’s meant to be a toy factory here.
+
+1 | A place | Las Vegas | Hollywood | Miami | Atlantic City
+My name’s Spanish for “the meadows”.
+What happens here stays here.
+Elvis can marry you here.
+I’m in the middle of a desert in Nevada.
+I’m all casinos and neon lights.
+
+1 | A person | David Attenborough | Chris Packham | Bill Oddie | Steve Irwin
+I was born in 1926, just after Queen Elizabeth II.
+I was in charge of BBC Two when it went colour.
+My brother was in Jurassic Park.
+I’ve got a ship named after me, but people wanted Boaty McBoatface.
+I whisper about animals on the telly.
+
+1 | A person | Taylor Swift | Adele | Ariana Grande | Beyoncé
+I was named after a singer called James.
+My lucky number’s 13.
+I recorded my old albums all over again, so they’d be mine.
+My fans swap friendship bracelets.
+I did the Eras Tour.
+
+1 | A person | Elton John | Freddie Mercury | Rod Stewart | David Bowie
+I was in a Kingsman film, playing myself.
+I used to be the chairman of Watford.
+I was born Reginald Dwight.
+I wear a lot of glasses.
+I’m Still Standing and Rocket Man are mine.
+
+1 | A person | Ed Sheeran | Lewis Capaldi | Sam Smith | George Ezra
+I turned up in Game of Thrones, and people weren’t happy.
+I name my albums after sums.
+I’ve sponsored Ipswich Town’s shirts.
+I’m ginger, and I’ve usually got a small guitar.
+I did Shape of You.
+
+1 | A person | David Beckham | Wayne Rooney | Gary Lineker | Harry Kane
+I scored from the halfway line against Wimbledon in 1996.
+I got sent off against Argentina in 1998.
+I’ve got a daughter called Harper.
+I’ve got a stand-out right foot and a lot of tattoos.
+I married a Spice Girl.
+
+1 | A person | William Shakespeare | Charles Dickens | Jane Austen | Geoffrey Chaucer
+I left my wife my second-best bed.
+There’s a curse on my grave, so nobody moves my bones.
+I’m from Stratford-upon-Avon.
+My theatre was the Globe.
+I wrote Romeo and Juliet and Macbeth.
+
+1 | A person | Albert Einstein | Isaac Newton | Stephen Hawking | Charles Darwin
+I was asked to be president of Israel, and said no.
+I couldn’t be bothered with socks.
+I used to work in a patent office in Switzerland.
+There’s a famous photo of me sticking my tongue out.
+E = mc² was me.
+
+1 | A person | Henry VIII | Charles I | Richard III | George III
+I wrote songs, and I loved tennis.
+I was only king because my big brother died.
+I fell out with the Pope and started my own church.
+Elizabeth I was my daughter.
+I had six wives.
+
+1 | A person | Neil Armstrong | Buzz Aldrin | Yuri Gagarin | Tim Peake
+I could fly a plane before I could drive a car.
+I was born in Ohio in 1930.
+I left my boots somewhere they’ll never be moved.
+I was in charge of Apollo 11.
+I took one small step.
+
+1 | A person | Charlie Chaplin | Buster Keaton | Stan Laurel | Groucho Marx
+Somebody stole my coffin after I died.
+I was born in London in 1889, and grew up really poor.
+I hardly said a word in my films.
+I had a cane, a bowler hat and a funny walk.
+I had a little square moustache, but I was the funny one.
+
+1 | Music | The Beatles | The Rolling Stones | Oasis | The Beach Boys
+We used to be called the Quarrymen.
+A record company turned us down because guitar groups were on the way out.
+We played our last gig on a roof.
+We made a zebra crossing famous.
+John, Paul, George and Ringo.
+
+1 | Music | The Spice Girls | Girls Aloud | Little Mix | Sugababes
+Nelson Mandela said meeting us was one of the best days of his life.
+We had our own film, with a bus jumping over Tower Bridge.
+One of us wore a Union Jack dress.
+We’ll tell you what we want, what we really, really want.
+Scary, Sporty, Baby, Ginger and Posh.
+
+1 | Music | Queen | Genesis | Led Zeppelin | The Who
+Our guitarist’s got a PhD in space dust.
+Our singer drew our logo.
+We stole the show at Live Aid.
+Our most famous song’s got a bit of opera in the middle.
+Our singer was Freddie Mercury.
+
+1 | Music | The Eurovision Song Contest | The BRIT Awards | Glastonbury | The Voice
+I’ve been going since 1956.
+Australia’s in me, for some reason.
+Ireland’s won me seven times.
+ABBA won me in 1974.
+The UK usually comes near the bottom of me.
+
+1 | A thing | An umbrella | A walking stick | A scarf | A raincoat
+Thousands of me get left on trains every year.
+I’m bad luck indoors.
+Rihanna had a massive hit about me.
+I turn inside out when it’s windy.
+You want me when it rains.
+
+1 | A thing | A toothbrush | A comb | A razor | A spoon
+I used to be made with pig hair.
+You should get a new one of me every three months.
+Some of me are electric.
+You probably don’t want to share me.
+I go in your mouth twice a day, hopefully.
+
+1 | A thing | A piano | A guitar | A violin | A drum kit
+I’ve got more than 200 strings.
+My name’s short for “soft loud”.
+I’ve got 88 of something.
+Moving house with me is a nightmare.
+I’m black and white, and you play me sitting down.
+
+1 | A thing | An iPhone | A PlayStation | A BlackBerry | A Kindle
+I first went on sale in 2007.
+In my adverts, it’s nearly always 9:41.
+There’s never been a number 9 of me.
+Siri lives in me.
+I’m made by a company named after a fruit.
+
+1 | A thing | Bubble wrap | Cling film | Sellotape | Tin foil
+I was meant to be wallpaper.
+I was invented in 1957.
+I usually turn up in the post.
+I protect things, till somebody gets bored.
+Everybody pops me.
+
+1 | A thing | A Christmas tree | Tinsel | Mistletoe | A snowman
+Norway sends London one of me every year.
+Queen Victoria and Prince Albert made me popular.
+I drop bits all over the floor.
+I’ve got a fairy or a star on my head.
+You put presents under me.
+
+1 | A game | Scrabble | Cluedo | Boggle | Trivial Pursuit
+I was invented by an architect who’d lost his job.
+I used to be called Criss-Cross Words.
+I’ve got 100 tiles, and two of them are blank.
+A Q’s worth ten.
+You make words, then argue about whether they’re real.
+
+1 | A game | Cluedo | Mouse Trap | Guess Who? | Operation
+I was invented in Birmingham during the war.
+In America I’ve got a shorter name.
+There’s a secret passage out of the kitchen.
+The dead one’s called Dr Black.
+Colonel Mustard, in the library, with the candlestick.
+
+1 | A game | Pokémon | Digimon | Tamagotchi | Yu-Gi-Oh!
+My name’s short for “pocket monsters”.
+I’ve made more money than Star Wars.
+Everybody went outside because of me in the summer of 2016.
+You’ve got to catch them all.
+Pikachu’s in me.
+
+1 | A game | Rock paper scissors | Noughts and crosses | Conkers | Snap
+I’m from China, and I’m really old.
+There’s a world championship for me.
+You can play me anywhere, with nothing.
+I’m good for deciding who has to do something.
+You count to three and stick your hand out.
+
+1 | Sport | The Olympics | The Commonwealth Games | The Ryder Cup | The Tour de France
+I used to give out medals for art.
+The first ones were in Greece, and everybody was naked.
+London’s had me three times.
+There’s a torch that goes all over the place.
+I’ve got five rings.
+
+1 | Sport | Darts | Archery | Ten-pin bowling | Pool
+You stand 2.37 metres away.
+The crowd’s usually dressed as bananas.
+Luke Littler got famous for this at 16.
+The best you can get in one go is 180.
+You might be after the bullseye.
+
+1 | Sport | The Grand National | The Boat Race | The London Marathon | The FA Cup
+In 1993 I had two false starts, and it didn’t count.
+I’m near Liverpool.
+Red Rum won me three times.
+People who never bet have a bet on me.
+It’s a very long horse race with very big fences.
+
+1 | Science | Gravity | Magnetism | Friction | Electricity
+There’s about a sixth as much of me on the Moon.
+I can bend light.
+I’m the reason the tide comes in.
+Isaac Newton worked me out, supposedly because of an apple.
+I’m why you come back down when you jump.
+
+1 | Science | A rainbow | The Northern Lights | A sunset | Lightning
+From a plane, I can be a full circle.
+No two people see exactly the same one of me.
+You’ve got to have the sun behind you.
+Richard of York gave battle in vain.
+I’ve got seven colours, and supposedly a pot of gold.
+
+1 | The body | The heart | The brain | The liver | A kidney
+An octopus has three of me.
+I do something about 100,000 times a day.
+I’m roughly as big as your fist.
+People say I get broken, but I don’t really.
+I pump your blood round.
+
+1 | The body | The tongue | The nose | The ear | The big toe
+My print’s different on everybody, like a fingerprint.
+A blue whale’s weighs about as much as an elephant.
+Some people can roll me.
+I’m covered in little bumps.
+Sticking me out’s rude.
+
+1 | History | The Vikings | The Normans | The Saxons | The Ancient Greeks
+We buried important people in boats.
+We got to America about 500 years before Columbus.
+York used to be ours, and we called it Jorvik.
+Thursday’s named after one of our gods.
+We never really had horns on our helmets.
+
+1 | History | The Romans | The Celts | The Aztecs | The Tudors
+We washed our clothes in wee.
+July and August are named after two of us.
+We gave up on Scotland, and built a wall instead.
+Our roads are dead straight.
+Togas, gladiators and the Colosseum.
+
+1 | A thing | Lego | Ikea | Volvo | Nokia
 I make about 300 million tyres a year.
 My name comes from the Danish for “play well”.
 A carpenter started me in 1932.
 I’ve got theme parks and my own films.
 You’ve trodden on me barefoot and sworn.
 
-1 | The Moon | Greenland | Antarctica | The Sahara
+1 | Space | The Moon | Greenland | Antarctica | The Sahara
 I’m not as wide as Australia.
 People who’ve been say I smell like gunpowder.
 I’m moving away from you, about 4 cm a year.
 Nobody’s walked on me since 1972.
 I’m out most nights, and I pull the tides.
 
-1 | A banana | An avocado | A pineapple | A coconut
+1 | Food and drink | A banana | An avocado | A pineapple | A coconut
 I’m very slightly radioactive.
 Botanists say I’m a berry.
 Nearly every one of me in the shops is a clone.
 Andy Warhol put me on an album cover.
 Slipping on me is the oldest joke going.
 
-1 | Golf | Tennis | Cricket | Darts
+1 | Sport | Golf | Tennis | Cricket | Darts
 I’ve been played on the Moon.
 Scotland banned me in 1457.
 I was left out of the Olympics for 112 years.
 The lowest score wins.
 Tiger Woods is quite good at me.
 
-1 | Usain Bolt | Mo Farah | Andy Murray | Lewis Hamilton
+1 | A person | Usain Bolt | Mo Farah | Andy Murray | Lewis Hamilton
 I won gold while living on chicken nuggets.
 I had a go at being a footballer in Australia.
 My middle name is St Leo.
 I’m from Jamaica.
 I’m the fastest human ever timed.
 
-1 | Cats | Dogs | Horses | Pigs
+1 | An animal | Cats | Dogs | Horses | Pigs
 We can’t taste sugar.
 Ancient Egyptians shaved off their eyebrows when one of us died.
 We sleep for more than half the day.
 One of us moved into 10 Downing Street in 2011.
 We push things off tables while looking you in the eye.
 
-1 | Monopoly | Scrabble | Cluedo | Chess
+1 | A game | Monopoly | Scrabble | Cluedo | Chess
 I was invented to show that landlords are greedy.
 In the war, copies of me smuggled maps to prisoners.
 You can win second prize in a beauty contest.
 My most expensive square is dark blue.
 I’ve ruined more Christmases than the sprouts.
 
-1 | New Zealand | Iceland | Ireland | Japan
+1 | A place | New Zealand | Iceland | Ireland | Japan
 One of my hills has an 85-letter name.
 Women got the vote here before anywhere else.
 There are more than four sheep per person.
 It’s where they filmed the hobbits.
 The All Blacks play for me.
 
-1 | Shrek | Toy Story | Frozen | Finding Nemo
+1 | A character | Shrek | Toy Story | Frozen | Finding Nemo
 My star recorded the whole film, then did it again in a different accent.
 I won the first ever Oscar for best animated film.
 I was a picture book before I was a film.
 My hero lives in a swamp.
 There’s a donkey who won’t shut up.
 
-1 | Big Ben | The London Eye | Tower Bridge | Nelson’s Column
+1 | A place | Big Ben | The London Eye | Tower Bridge | Nelson’s Column
 I’ve had a crack in me since 1859.
 Old pennies are used to keep me on time.
 I weigh about as much as two elephants.
 People use my name for the tower, but I’m only the bell.
 Bong.
 
-1 | An octopus | A jellyfish | A shark | A dolphin
+1 | An animal | An octopus | A jellyfish | A shark | A dolphin
 My blood’s blue.
 I’ve got three hearts.
 Most of my brain cells are in my arms.
 I squirt ink when I panic.
 I’d need eight socks.
 
-1 | Tea | Coffee | Beer | Chocolate
+1 | Food and drink | Tea | Coffee | Beer | Chocolate
 People once threw 342 chests of me into a harbour.
 British tanks are fitted with something to make me.
 The story goes that leaves blew into an emperor’s water.
 Families have fallen out over when the milk goes in.
 Shall I put the kettle on?
 
-1 | The Eiffel Tower | Blackpool Tower | The Statue of Liberty | The Leaning Tower of Pisa
+1 | A place | The Eiffel Tower | Blackpool Tower | The Statue of Liberty | The Leaning Tower of Pisa
 I’m up to 15 cm taller in summer.
 I was only meant to stay up for 20 years.
 A con man once sold me for scrap.
 I was the tallest thing humans had built for 41 years.
 I sparkle over Paris every night.
 
-1 | Mount Everest | Kilimanjaro | Ben Nevis | The Matterhorn
+1 | A place | Mount Everest | Kilimanjaro | Ben Nevis | The Matterhorn
 The man I’m named after didn’t want me named after him.
 There are fossils of sea creatures near my top.
 I’m still growing, a few millimetres a year.
 A beekeeper from New Zealand got up me in 1953.
 You can’t go any higher.
 
-1 | Penguins | Puffins | Polar bears | Seals
+1 | An animal | Penguins | Puffins | Polar bears | Seals
 One of us is a major general in Norway’s army.
 Some of us propose with a pebble.
 We’ve got knees, you just can’t see them.
 The dads mind the eggs, stood in the freezing cold.
 We always look dressed for a wedding.
 
-1 | The Titanic | The Mary Rose | The Cutty Sark | HMS Victory
+1 | A ship | The Titanic | The Mary Rose | The Cutty Sark | HMS Victory
 One of my four funnels was mostly for show.
 A film about me cost more than I did.
 I was built in Belfast.
 The band kept playing.
 I met an iceberg.
 
-1 | Ketchup | Mustard | Mayonnaise | Brown sauce
+1 | Food and drink | Ketchup | Mustard | Mayonnaise | Brown sauce
 I started out as a fish sauce.
 In the 1830s I was sold as medicine.
 I’m thick until you hit me, then I’m runny.
 I’m about a fifth sugar.
 I’m red and I go on your chips.
 
-1 | Wimbledon | The FA Cup | The Olympics | The Grand National
+1 | Sport | Wimbledon | The FA Cup | The Olympics | The Grand National
 I’ve had a hawk called Rufus on the staff.
 One of my matches went on for three days.
 I’m fussy about clothes. They have to be white.
 I get through about two million strawberries.
 You’ll need a racket.
 
-1 | The Mona Lisa | The Scream | Sunflowers | Girl with a Pearl Earring
+1 | Art | The Mona Lisa | The Scream | Sunflowers | Girl with a Pearl Earring
 I used to hang in Napoleon’s bedroom.
 The police once questioned Picasso about me.
 I was nicked in 1911 and missing for two years.
 I’ve got no eyebrows.
 Everybody goes on about my smile.
 
-1 | A giraffe | An elephant | A camel | A zebra
+1 | An animal | A giraffe | An elephant | A camel | A zebra
 A group of us is called a tower.
 I’ve got the same number of neck bones as you.
 My tongue’s about half a metre long and nearly black.
 My babies drop two metres when they’re born.
 I’m the tallest animal there is.
 
-1 | The Great Wall of China | Hadrian’s Wall | The Berlin Wall | The Pyramids
+1 | A place | The Great Wall of China | Hadrian’s Wall | The Berlin Wall | The Pyramids
 There’s sticky rice in my cement.
 I’m really lots of the same thing, built over 2,000 years.
 People say you can see me from the Moon. You can’t.
 I’m more than 20,000 km long.
 I was meant to keep the Mongols out.
 
-1 | Harry Potter | Matilda | Paddington | The Gruffalo
+1 | A character | Harry Potter | Matilda | Paddington | The Gruffalo
 About a dozen publishers said no to me.
 I’ve been translated into Latin and Ancient Greek.
 I’ve got the same birthday as my author.
 I slept in a cupboard under the stairs.
 You’re a wizard.
 
-1 | James Bond | Sherlock Holmes | Doctor Who | Indiana Jones
+1 | A character | James Bond | Sherlock Holmes | Doctor Who | Indiana Jones
 I’m named after a bird expert.
 A Scot, a Welshman, an Irishman and an Australian have all been me.
 I wreck a lot of Aston Martins.
 My boss only goes by a letter.
 Shaken, not stirred.
 
-1 | Queen Elizabeth II | Queen Victoria | Margaret Thatcher | Princess Anne
+1 | A person | Queen Elizabeth II | Queen Victoria | Margaret Thatcher | Princess Anne
 I trained as a mechanic in the war.
 I sent my first email in 1976.
 I didn’t need a passport.
 I owned more than 30 corgis.
 I was on the throne for 70 years.
 
-1 | The World Cup | The FA Cup | The Ashes | The Crown Jewels
+1 | Sport | The World Cup | The FA Cup | The Ashes | The Crown Jewels
 I spent part of the war in a shoebox under a bed.
 A dog called Pickles once found me under a hedge.
 I was nicked for good in Brazil in 1983.
 I only come out every four years.
 I came home in 1966.
 
-1 | A wombat | A koala | A hedgehog | A badger
+1 | An animal | A wombat | A koala | A hedgehog | A badger
 I do cube-shaped poos.
 My pouch faces backwards.
 I can run nearly as fast as Usain Bolt, for a bit.
 I dig burrows with my massive claws.
 I’m from Australia, I’m chunky, and I’m not the one up the tree.
 
-1 | Pringles | Jaffa Cakes | Marmite | Twiglets
+1 | Food and drink | Pringles | Jaffa Cakes | Marmite | Twiglets
 The man who invented my packaging is buried in it.
 I’m less than half potato.
 A judge had to decide whether I’m a crisp.
 I’ve got a big moustache.
 Your hand gets stuck in my tube.
 
-1 | A Rubik’s Cube | Jenga | A yo-yo | Connect 4
+1 | A thing | A Rubik’s Cube | Jenga | A yo-yo | Connect 4
 It took my inventor a month to work me out.
 I was made to help teach students in Hungary.
 There are 43 quintillion ways to arrange me.
 The best people finish me in about three seconds.
 I’ve got six sides and six colours.
 
-1 | The London Underground | The Channel Tunnel | The Orient Express | The M25
+1 | A place | The London Underground | The Channel Tunnel | The Orient Express | The M25
 There’s a mosquito named after me.
 More than half of me isn’t where my name says it is.
 I opened in 1863, with steam trains.
 The man who drew my map normally drew electrical circuits.
 Mind the gap.
 
-1 | Elvis Presley | Frank Sinatra | Johnny Cash | Buddy Holly
+1 | A person | Elvis Presley | Frank Sinatra | Johnny Cash | Buddy Holly
 I only set foot in Britain once, at an airport in Scotland.
 I was a twin.
 My hair was dyed black.
 I lived at Graceland.
 They called me the King.
 
-1 | Mars | Venus | Jupiter | Saturn
+1 | Space | Mars | Venus | Jupiter | Saturn
 My sunsets are blue.
 I’ve got the biggest volcano in the solar system.
 My days are about 40 minutes longer than yours.
 Everyone who lives on me is a robot.
 I’m the red one.
 
-1 | Honey | Jam | Maple syrup | Marmite
+1 | Food and drink | Honey | Jam | Maple syrup | Marmite
 Jars of me have turned up in Egyptian tombs.
 If you look after me, I never go off.
 It takes about two million flowers to make a jar of me.
 I’ve been sick, sort of. More than once.
 Winnie-the-Pooh can’t get enough of me.
 
-1 | Scotland | Norway | Iceland | Ireland
+1 | A place | Scotland | Norway | Iceland | Ireland
 My national animal is a unicorn.
 I’ve got more than 400 words for snow.
 I’ve got more than 700 islands.
 A man from here worked out how to make a telly.
 There’s meant to be a monster in one of my lochs.
 
-2 | The Suez Canal | The Panama Canal | The Channel Tunnel | The Strait of Gibraltar
+2 | A place | The Suez Canal | The Panama Canal | The Channel Tunnel | The Strait of Gibraltar
 The Statue of Liberty started out as an idea for something to stand next to me.
 More than a dozen ships got stuck in me for eight years.
 I’m man-made, I’m full of ships, and I haven’t got a single lock.
 A ship as long as the Empire State Building is tall got wedged in me in 2021.
 I’m the shortcut through Egypt.
 
-2 | Zero | One | Thirteen | Infinity
+2 | A number | Zero | One | Thirteen | Infinity
 The Romans didn’t have me.
 Europe didn’t have me until I turned up from India, via the Arab world.
 There was never a year of me.
 I’m on a roulette wheel, and I’m green.
 Times anything by me and it’s gone.
 
-2 | Velcro | The zip | Sellotape | Superglue
+2 | A thing | Velcro | The zip | Sellotape | Superglue
 A Swiss engineer thought of me after walking his dog.
 My name comes from the French for “velvet” and “hook”.
 Apollo astronauts had a bit of me inside their helmets to scratch their noses on.
 I’ve got a scratchy side and a fluffy side.
 Rrrrrip.
 
-2 | Iceland | Norway | Finland | Greenland
+2 | A place | Iceland | Norway | Finland | Greenland
 I’m in NATO, but I haven’t got an army.
 I knocked England out of the football in 2016.
 Most people here don’t have a family surname.
 My phone book went by first names.
 One of my volcanoes grounded Europe’s planes in 2010.
 
-2 | Nintendo | Sega | Sony | Atari
+2 | A company | Nintendo | Sega | Sony | Atari
 I started in 1889, making playing cards.
 I’ve had a go at taxis and instant rice.
 My most famous face used to be called Jumpman.
 I’ve sold more than 100 million Wiis.
 Mario works for me.
 
-2 | A platypus | An echidna | A beaver | An otter
+2 | An animal | A platypus | An echidna | A beaver | An otter
 The first scientist to study me checked me for stitches.
 Shine ultraviolet light on me and I go blue-green.
 I hunt underwater with my eyes shut.
 The males have got venom in their ankles.
 I’m a mammal, I lay eggs, and I’ve got a duck’s bill.
 
-2 | Tetris | Pac-Man | Space Invaders | Minecraft
+2 | A game | Tetris | Pac-Man | Space Invaders | Minecraft
 I was made on a computer that couldn’t do graphics.
 I was the first video game played in space.
 My name’s a mash-up of “four” and “tennis”.
 A 13-year-old was the first person to beat me, in 2023.
 You’re always waiting for the long one.
 
-2 | The Bayeux Tapestry | The Domesday Book | Magna Carta | The Rosetta Stone
+2 | Art | The Bayeux Tapestry | The Domesday Book | Magna Carta | The Rosetta Stone
 A professor counted 93 willies on me.
 I’m nearly 70 metres long.
 Halley’s Comet’s in me.
 I’m not really what my name says. I’m embroidery.
 I’m why everyone thinks Harold got it in the eye.
 
-2 | Marie Curie | Rosalind Franklin | Florence Nightingale | Ada Lovelace
+2 | A person | Marie Curie | Rosalind Franklin | Florence Nightingale | Ada Lovelace
 My notebooks are still too radioactive to handle without protection.
 I drove X-ray vans to the front line in the First World War.
 I named an element after the country I was born in.
 My daughter won a Nobel Prize too.
 I’m the only person to win Nobel Prizes in two different sciences.
 
-2 | Saturn | Jupiter | Neptune | Uranus
+2 | Space | Saturn | Jupiter | Neptune | Uranus
 I’d float in the bath, if you had a big enough bath.
 There’s a six-sided storm on my north pole.
 It rains on one of my moons, but it’s not water.
 I’ve got more moons than anybody else.
 I’m the one everybody draws with rings.
 
-2 | Vatican City | Monaco | San Marino | Malta
+2 | A place | Vatican City | Monaco | San Marino | Malta
 Nobody’s born a citizen here. You get it with your job.
 I’ve got a railway station, but hardly any railway.
 I only became a country in 1929.
 My army wears stripy trousers.
 I’m the smallest country in the world.
 
-2 | A pineapple | A mango | A coconut | A pomegranate
+2 | Food and drink | A pineapple | A mango | A coconut | A pomegranate
 Posh Georgians showed me off at parties because I cost a fortune.
 Christopher Columbus brought me back from his second trip.
 I take about two years to grow.
 When you eat me, I sort of eat you back.
 Families have split up over whether I go on pizza.
 
-2 | Chess | Draughts | Backgammon | Go
+2 | A game | Chess | Draughts | Backgammon | Go
 After four goes each, there are billions of ways it could’ve gone.
 My best piece used to be one of the worst. It could only move one square.
 A computer beat the world champion at me in 1997.
 A set of me made from walrus tusks turned up on a Scottish island.
 My most important piece is nearly useless.
 
-2 | Sherlock Holmes | Hercule Poirot | Miss Marple | Inspector Morse
+2 | A character | Sherlock Holmes | Hercule Poirot | Miss Marple | Inspector Morse
 I’m an honorary fellow of the Royal Society of Chemistry.
 My writer got sick of me and killed me off. Then he had to bring me back.
 I retired to Sussex to keep bees.
 No human character’s been on screen more than me.
 People still send letters to me at 221B Baker Street.
 
-2 | Coca-Cola | Pepsi | Irn-Bru | Dr Pepper
+2 | Food and drink | Coca-Cola | Pepsi | Irn-Bru | Dr Pepper
 I was made up by a pharmacist who was hooked on morphine.
 Fanta got invented because wartime Germany couldn’t get my ingredients.
 They changed my recipe in 1985 and people lost it.
 My recipe’s locked in a vault in Atlanta.
 I’ve got a Christmas lorry.
 
-2 | Florence Nightingale | Mary Seacole | Edith Cavell | Emmeline Pankhurst
+2 | A person | Florence Nightingale | Mary Seacole | Edith Cavell | Emmeline Pankhurst
 I had a pet owl, and I kept her in my pocket.
 I won arguments with a fancy sort of pie chart.
 I was the first woman to get the Order of Merit.
 I was on the back of the £10 note.
 They called me the Lady with the Lamp.
 
-2 | Antarctica | Greenland | Siberia | The North Pole
+2 | A place | Antarctica | Greenland | Siberia | The North Pole
 I’m the biggest desert in the world.
 There’s a waterfall here that runs blood red.
 Seven countries say a bit of me is theirs.
 Most of the world’s fresh water is sitting on me.
 Penguins, yes. Polar bears, no.
 
-2 | Minecraft | Fortnite | Roblox | The Sims
+2 | A game | Minecraft | Fortnite | Roblox | The Sims
 I was first called Cave Game.
 My scariest monster started as a pig that went wrong.
 Denmark’s government built the whole of Denmark in me.
 Microsoft paid $2.5 billion for the company that made me.
 Never dig straight down.
 
-2 | The Berlin Wall | Hadrian’s Wall | The Great Wall of China | The Iron Curtain
+2 | A place | The Berlin Wall | Hadrian’s Wall | The Great Wall of China | The Iron Curtain
 I came down in a hurry because a man messed up a press conference.
 There’s a bit of me in the gents at a casino in Las Vegas.
 People got over me by zip wire and under me by tunnel.
 I was up for 28 years.
 David Hasselhoff sang above me, dangling from a crane.
 
-2 | Bees | Ants | Wasps | Butterflies
+2 | An animal | Bees | Ants | Wasps | Butterflies
 Scientists have taught us what zero means.
 We tell each other the way by dancing.
 We kick the boys out before winter.
 Somebody went and told us when the Queen died.
 One of us makes about a twelfth of a teaspoon of honey in its whole life.
 
-2 | The Great Fire of London | The Blitz | The Black Death | The Gunpowder Plot
+2 | History | The Great Fire of London | The Blitz | The Black Death | The Gunpowder Plot
 Samuel Pepys buried his cheese because of me.
 The mayor said a woman could wee me out.
 A Frenchman confessed to starting me and got hanged. He wasn’t even in the country.
 Officially, I only killed six people.
 I started in a bakery on Pudding Lane.
 
-2 | ABBA | Fleetwood Mac | The Bee Gees | Queen
+2 | Music | ABBA | Fleetwood Mac | The Bee Gees | Queen
 We share our name with a Swedish fish company.
 Our outfits were ridiculous partly for tax reasons.
 We turned down about a billion dollars to get back together.
 We got nothing from the UK the night we won Eurovision.
 We met our Waterloo in Brighton.
 
-2 | Pluto | Neptune | Mercury | Ceres
+2 | Space | Pluto | Neptune | Mercury | Ceres
 An 11-year-old girl from Oxford named me.
 I’m not as wide as Australia.
 I haven’t been all the way round the Sun since I was found.
 I’ve got a massive heart on me.
 I got demoted in 2006.
 
-2 | Alan Turing | Stephen Hawking | Isaac Newton | Winston Churchill
+2 | A person | Alan Turing | Stephen Hawking | Isaac Newton | Winston Churchill
 I chained my mug to a radiator so nobody would nick it.
 I wore a gas mask on my bike, for the hay fever.
 I nearly ran the marathon at the Olympics.
 I’m on the £50 note.
 I helped crack Enigma.
 
-2 | The marathon | The triathlon | The Tour de France | The Grand National
+2 | Sport | The marathon | The triathlon | The Tour de France | The Grand National
 In 1904, the first man home had done nearly half of it by car.
 The bloke who really won that year was on rat poison and brandy.
 My last 385 yards are down to where the royal box was.
 An Ethiopian won me in bare feet in 1960.
 I’m 26.2 miles.
 
-2 | Roald Dahl | Enid Blyton | C. S. Lewis | J. R. R. Tolkien
+2 | A person | Roald Dahl | Enid Blyton | C. S. Lewis | J. R. R. Tolkien
 I was a fighter pilot, and then sort of a spy.
 I helped invent a valve that drains fluid off children’s brains.
 I wrote a James Bond film.
 Cadbury used to send my school new chocolate to test.
 I came up with the BFG.
 
-2 | Google | Facebook | Wikipedia | YouTube
+2 | A company | Google | Facebook | Wikipedia | YouTube
 I was first called BackRub.
 One of my first computers was in a case made of Lego.
 I’ve hired goats to cut the grass.
 I’m named after a one with a hundred noughts, but spelt wrong.
 My name’s a verb now.
 
-2 | Tutankhamun | Ramesses II | Cleopatra | Akhenaten
+2 | A person | Tutankhamun | Ramesses II | Cleopatra | Akhenaten
 I was buried with about 130 walking sticks.
 My dagger came from space.
 I was king at about nine and dead by about nineteen.
 My beard fell off in a museum and they glued it back on.
 Howard Carter found me in 1922.
 
-2 | Cleopatra | Nefertiti | Boudicca | Helen of Troy
+2 | A person | Cleopatra | Nefertiti | Boudicca | Helen of Troy
 I lived closer to the Moon landings than to the building of the Great Pyramid.
 My family were really Greek.
 I got sneaked in to see Julius Caesar in a sack.
 I was the first in my family to bother learning Egyptian.
 The story goes that a snake finished me off.
 
-2 | Switzerland | Austria | Belgium | Sweden
+2 | A place | Switzerland | Austria | Belgium | Sweden
 You can’t keep just one guinea pig here. It’s the law.
 There’s a space in a bunker for everybody who lives here.
 I didn’t join the United Nations until 2002.
 My flag’s square.
 Banks, chocolate, and staying out of it.
 
-2 | Snooker | Darts | Bowls | Croquet
+2 | Sport | Snooker | Darts | Bowls | Croquet
 I was made up by bored British soldiers in India.
 My name was army slang for a new boy.
 I got popular because of colour telly.
 The pink’s worth six.
 A perfect go is 147.
 
-2 | X-rays | Radar | Microwaves | Lasers
+2 | A thing | X-rays | Radar | Microwaves | Lasers
 The bloke who found me tried me on his wife’s hand. She hated it.
 The X in my name just means “no idea”.
 Shoe shops used me to see if your shoes fitted.
 Airport security would be lost without me.
 I’m how they find out if it’s broken.
 
-2 | Vincent van Gogh | Pablo Picasso | Claude Monet | Salvador Dalí
+2 | A person | Vincent van Gogh | Pablo Picasso | Claude Monet | Salvador Dalí
 I used to live in Brixton.
 I had a go at being a preacher first.
 I only painted for about ten years.
 I hardly sold a thing while I was alive.
 Something happened with my ear.
 
-3 | Nauru | Tuvalu | Fiji | Malta
+3 | A place | Nauru | Tuvalu | Fiji | Malta
 I paid for a West End musical about Leonardo da Vinci. It flopped.
 I got rich digging up phosphate, and then I went broke.
 I’ve never bothered naming an official capital.
 You can drive round the whole of me in about half an hour.
 I’m the smallest island country in the world.
 
-3 | Liechtenstein | Luxembourg | Andorra | San Marino
+3 | A place | Liechtenstein | Luxembourg | Andorra | San Marino
 Legend says I sent 80 men to my last war and got 81 back.
 Switzerland’s invaded me by accident, more than once.
 I’m surprisingly big in false teeth.
 In 2011 you could rent the whole of me for a night.
 I’m squashed between Switzerland and Austria.
 
-3 | The Endurance | The Fram | HMS Erebus | The Discovery
+3 | A ship | The Endurance | The Fram | HMS Erebus | The Discovery
 I was built in Norway, and my first name was Polaris.
 The cat on board was called Mrs Chippy. He was a boy.
 Ice crushed me in 1915, and all 28 of the men I was carrying lived.
 I was found in 2022, three kilometres down, looking great.
 I was Shackleton’s ship.
 
-3 | Esperanto | Latin | Klingon | Welsh
+3 | A language | Esperanto | Latin | Klingon | Welsh
 An eye doctor made me up in the 1880s.
 William Shatner starred in a horror film in me.
 My name means “one who hopes”.
 I haven’t got any irregular verbs.
 I was meant to be everybody’s second language.
 
-3 | Bhutan | Nepal | Mongolia | Laos
+3 | A place | Bhutan | Nepal | Mongolia | Laos
 I didn’t have telly until 1999.
 There are no traffic lights in my capital.
 I measure how happy everyone is.
 There’s a dragon on my flag.
 I’m a little Buddhist kingdom squeezed between India and China.
 
-3 | Timbuktu | Marrakech | Zanzibar | Cairo
+3 | A place | Timbuktu | Marrakech | Zanzibar | Cairo
 In 1828 a Frenchman won a prize for getting here and back alive.
 I had a famous university about 500 years ago.
 Librarians smuggled thousands of my old books out in trunks in 2012.
 I’m in Mali, on the edge of the Sahara.
 People say my name when they mean the middle of nowhere.
 
-3 | The Rosetta Stone | The Dead Sea Scrolls | The Domesday Book | The Book of Kells
+3 | A thing | The Rosetta Stone | The Dead Sea Scrolls | The Domesday Book | The Book of Kells
 What I say is boring. It’s mostly tax breaks for priests.
 Soldiers found me while they were doing up a fort.
 I say the same thing three times.
 Egypt would quite like me back.
 I’m how people learnt to read hieroglyphs.
 
-3 | Tardigrades | Cockroaches | Woodlice | Fleas
+3 | An animal | Tardigrades | Cockroaches | Woodlice | Fleas
 A German pastor found us in 1773.
 Some of us crash-landed on the Moon in 2019.
 We’ve been outside a spacecraft with no suit on, and lived.
 We can dry out for years, then wake up when it rains.
 People call us water bears.
 
-3 | The Mary Celeste | The Flying Dutchman | The Cutty Sark | The Lusitania
+3 | A ship | The Mary Celeste | The Flying Dutchman | The Cutty Sark | The Lusitania
 I was carrying about 1,700 barrels of alcohol.
 Arthur Conan Doyle wrote a story about me and changed how everyone spells my name.
 I was found in 1872, drifting between the Azores and Portugal.
 My lifeboat had gone. Nearly everything else was still on board.
 Nobody’s ever worked out what happened to my crew.
 
-3 | Frankenstein | Dracula | Jekyll and Hyde | The Invisible Man
+3 | A character | Frankenstein | Dracula | Jekyll and Hyde | The Invisible Man
 A volcano in Indonesia is partly to blame for me.
 A teenager started me, for a scary story competition.
 My monster doesn’t eat meat.
 My first edition didn’t say who wrote me.
 Everybody calls the monster by the wrong name.
 
-3 | The Hindenburg | The R101 | The Graf Zeppelin | The Spruce Goose
+3 | History | The Hindenburg | The R101 | The Graf Zeppelin | The Spruce Goose
 I flew over the opening of the 1936 Berlin Olympics.
 I had a piano made of aluminium.
 Nothing longer than me and my sister ship has ever flown.
 A man on the radio cried “Oh, the humanity!” about me.
 I was full of hydrogen, and it went badly in 1937.
 
-3 | Ada Lovelace | Mary Shelley | Jane Austen | Grace Hopper
+3 | A person | Ada Lovelace | Mary Shelley | Jane Austen | Grace Hopper
 My dad was a famous poet. I never knew him.
 I lost a fortune betting on horses.
 I translated somebody’s article, and my notes were longer than the article.
 There’s a programming language named after me.
 People call me the first computer programmer.
 
-3 | Mercury | Lead | Gallium | Tin
+3 | Science | Mercury | Lead | Gallium | Tin
 My symbol comes from the Greek for “water silver”.
 A Chinese emperor is meant to be buried with rivers of me.
 You get me by roasting a bright red rock called cinnabar.
 Making hats with me sent people round the bend.
 I’m the metal that used to be in thermometers.
 
-3 | Nikola Tesla | Thomas Edison | Alexander Graham Bell | Guglielmo Marconi
+3 | A person | Nikola Tesla | Thomas Edison | Alexander Graham Bell | Guglielmo Marconi
 I was in love with a pigeon.
 I was mates with Mark Twain.
 I died broke in a New York hotel.
 I backed AC when Edison backed DC.
 There’s a car named after me.
 
-3 | Penicillin | Aspirin | Insulin | Morphine
+3 | A thing | Penicillin | Aspirin | Insulin | Morphine
 One of my best batches came off a mouldy melon.
 I was so precious at first that they got me back out of people’s wee.
 One of my very first patients was a policeman from Oxford.
 I was found by a messy Scotsman who’d been on holiday.
 I was the first proper antibiotic.
 
-3 | The appendix | The spleen | The tonsils | The gallbladder
+3 | The body | The appendix | The spleen | The tonsils | The gallbladder
 A doctor in Antarctica took out his own in 1961.
 One king’s coronation got put off because of me.
 Darwin thought I was a useless leftover.
 My name means “the bit hanging off the end”, more or less.
 I’m a little worm-shaped thing, bottom right of your belly.
 
-3 | Papua New Guinea | Madagascar | Indonesia | The Solomon Islands
+3 | A place | Papua New Guinea | Madagascar | Indonesia | The Solomon Islands
 The Kokoda Track goes over my mountains. Bring decent boots.
 An island called Bougainville voted to leave me in 2019.
 People here speak more than 800 languages.
 There’s a bird of paradise on my flag.
 I share an island with Indonesia.
 
-3 | Lesotho | Eswatini | Rwanda | Botswana
+3 | A place | Lesotho | Eswatini | Rwanda | Botswana
 There’s a hat on my flag.
 You can go skiing here, and I’m in Africa.
 Every bit of me is more than 1,000 metres up.
 Prince Harry helped start a charity here.
 I’m a whole country with South Africa all the way round me.
 
-3 | The Antikythera mechanism | The Rosetta Stone | Archimedes’ screw | The astrolabe
+3 | A thing | The Antikythera mechanism | The Rosetta Stone | Archimedes’ screw | The astrolabe
 Sponge divers found the wreck I was on. I came up in 1901.
 I could tell you when the next eclipse was.
 I’ve got at least 30 bronze gears in me.
 I’m about 2,000 years old, and I’m Greek.
 People call me the first computer.
 
-3 | Krakatoa | Vesuvius | Mount Etna | Mount St Helens
+3 | A place | Krakatoa | Vesuvius | Mount Etna | Mount St Helens
 There’s a film about me that’s got me on the wrong side of Java.
 People heard me nearly 5,000 km away.
 Some people think I’m why the sky’s red in The Scream.
 I’ve got a child, and it’s still growing.
 I blew up in Indonesia in 1883.
 
-3 | Ötzi the Iceman | Tollund Man | Lindow Man | Tutankhamun
+3 | A person | Ötzi the Iceman | Tollund Man | Lindow Man | Tutankhamun
 I’ve got 61 tattoos.
 My last meal was mostly goat and deer.
 Somebody shot me in the back with an arrow.
 Two hikers found me in the Alps in 1991.
 I’m 5,300 years old, and I live in a freezer in Italy.
 
-3 | Sputnik | Laika | Apollo 11 | The Hubble telescope
+3 | A thing | Sputnik | Laika | Apollo 11 | The Hubble telescope
 My name means “fellow traveller”.
 I was about the size of a beach ball.
 I went round the world every 96 minutes, for about three months.
 All I did was beep.
 I was the first satellite, in 1957.
 
-3 | Vanilla | Saffron | Cinnamon | Nutmeg
+3 | Food and drink | Vanilla | Saffron | Cinnamon | Nutmeg
 A 12-year-old boy cracked the quick way to pollinate me.
 Somebody has to pollinate nearly every one of my flowers by hand.
 I’m an orchid.
 Only one spice costs more than me.
 People use my name to mean boring.
 
-3 | Saffron | Vanilla | Turmeric | Cardamom
+3 | Food and drink | Saffron | Vanilla | Turmeric | Cardamom
 There’s a town in Essex named after me.
 In medieval Germany you could be burnt alive for watering me down.
 You need about 150 flowers to get one gram of me.
 I’m the dried middle bit of a crocus.
 I make paella yellow.
 
-3 | The coelacanth | The great white shark | The sturgeon | The basking shark
+3 | An animal | The coelacanth | The great white shark | The sturgeon | The basking shark
 A museum curator spotted me in a pile of fish in South Africa.
 Scientists reckon I can stay pregnant for five years.
 I’ve got fins that are a bit like legs.
 Everyone thought I’d died out with the dinosaurs.
 In 1938 I turned out to be fine.
 
-3 | Kazakhstan | Mongolia | Uzbekistan | Turkmenistan
+3 | A place | Kazakhstan | Mongolia | Uzbekistan | Turkmenistan
 Apples come from me, a very long time ago.
 My flag’s got a golden sun and an eagle on it.
 Yuri Gagarin took off from here.

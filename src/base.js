@@ -35,68 +35,107 @@ const tint = k => (FACES[k] || FACES.phones)[0];
 const face = (k, mood = 0, cls = '') => { const f = FACES[k] || FACES.phones; return `<svg class="f ${cls}" viewBox="0 0 40 40" aria-hidden="true">${f[1]}<circle cx="20" cy="21" r="15" fill="${f[0]}" stroke="${INK}" stroke-width="2.4"/>${k === 'alien' ? '' : `<circle cx="14.5" cy="20" r="1.9" fill="${INK}"/><circle cx="25.5" cy="20" r="1.9" fill="${INK}"/>`}${f[2]}<path d="${mood > 0 ? 'M14 27.5q6 6.5 12 0z' : mood < 0 ? 'M14.5 31.5q5.5-5.5 11 0' : 'M15.5 29h9'}" fill="${mood > 0 ? '#fff' : 'none'}" stroke="${k === 'beard' ? '#fff' : INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 
 // ---------- sound ----------
-let AC, out, deck, vol, quiet = Q.has('mute'), loud = false;   // loud: this phone plays the songs. The host's does, and anyone who's not in the room
+// Three things make noise. Sound effects go through out. Songs you're being asked about go through deck. The music underneath everything else goes through floor
+let AC, out, deck, floor, vol, quiet = Q.has('mute'), loud = false;   // loud: this phone plays the songs. The host's does, and anyone who's not in the room
 const le = n => String.fromCharCode(n & 255, n >> 8 & 255, n >> 16 & 255, n >> 24 & 255);
 const wav = (samples, rate) => 'data:audio/wav;base64,' + btoa('RIFF' + le(36 + samples.length) + 'WAVEfmt ' + le(16) + '\x01\0\x01\0' + le(rate) + le(rate) + '\x01\0\x08\0data' + le(samples.length) + samples);
-const honker = new Audio(wav(Array.from({ length: 4400 }, (_, i) => { const t = i / 11025, f = 330 - 420 * t, p = f * t % 1; return String.fromCharCode(128 + 110 * (p * 2 - 1) * Math.min(1, t * 60) * Math.exp(-t * 5) * (Math.sin(t * 90) > -.6 ? 1 : .5) | 0); }).join(''), 11025));   // a real sound file, so it honks even when a phone's on silent
-const desk = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); out = AC.createGain(); out.connect(AC.destination); deck = AC.createGain(); vol = AC.createGain(); deck.connect(vol); vol.connect(AC.destination); hush(); } return AC; };   // sound effects go through out. Songs go through deck, then vol
+const honker = new Audio(wav('\x80'.repeat(800), 8000));   // the goose. It's an ordinary sound file, so it honks even when a phone's on silent
+const desk = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const g = to => { const g = AC.createGain(); g.connect(to); return g; }; out = g(AC.destination); vol = g(AC.destination); deck = g(vol); floor = g(vol); hush(); } return AC; };
 let woken, hum;
 function wake() {   // phones won't let a page make any noise till somebody's tapped it
   desk(); if (AC.state !== 'running') AC.resume();
-  if (!woken) { woken = true; honker.muted = true; honker.play().then(() => { honker.pause(); honker.currentTime = 0; honker.muted = false; }).catch(() => { honker.muted = false; }); }
+  if (!woken) { woken = true; honker.muted = true; honker.play().then(() => { honker.pause(); honker.currentTime = 0; honker.muted = false; }).catch(() => { honker.muted = false; }); grab('honk'); }
   if (loud) {   // an iPhone that's switched to silent plays no songs unless you tell it this is what it's for. Old ones can't be told, but they take the hint if something else is playing, so that's a loop of nothing
     if (navigator.audioSession) { if (navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; }
     else if (!hum && /iP(hone|ad|od)/.test(navigator.userAgent)) { hum = new Audio(wav('\x80'.repeat(32000), 8000)); hum.loop = true; hum.play().catch(() => { hum = null; }); }
+    for (const k in FX) grab(k);
   }
   hush();
 }
-function hush() { if (AC) { out.gain.value = quiet ? 0 : .5; vol.gain.value = quiet ? 0 : 1; } const on = loud && !quiet; $('#snd').hidden = !loud; document.body.classList.toggle('loud', loud); $('#snd').setAttribute('aria-pressed', !on); $('#snd').setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on'); }
-function note(a, b, len, type = 'sine', vol = .5, at = 0) {
-  if (!AC || !loud) return;
-  const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
-  o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + len);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
-  o.connect(g).connect(out); o.start(t); o.stop(t + len);
+function hush() { if (AC) { out.gain.value = quiet ? 0 : .7; vol.gain.value = quiet ? 0 : 1; } const on = loud && !quiet; $('#snd').hidden = !loud; document.body.classList.toggle('loud', loud); $('#snd').setAttribute('aria-pressed', !on); $('#snd').setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on'); }
+const load = async (url, ms = 12000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const raw = await (await fetch(url, { signal: c.signal })).arrayBuffer(); return await new Promise((ok, no) => desk().decodeAudioData(raw, ok, no)); } catch { return null; } finally { clearTimeout(t); } };
+
+// ----- sound effects: real recordings, off Wikimedia Commons. [file, where the good bit starts, how long it goes on for, how loud] -----
+const FX = { drop: ['transcoded/8/8a/Bass_drum.ogg/Bass_drum.ogg.mp3', 0.2, 1.0, 0.9], drum: ['transcoded/6/6e/Tom_drum_8_inch.ogg/Tom_drum_8_inch.ogg.mp3', 0.45, 0.5, 1], tick: ['transcoded/5/51/Snare_drum_rim.ogg/Snare_drum_rim.ogg.mp3', 0.6, 0.3, 0.7], bell: ['transcoded/f/f7/Ding_Dong_Bicycle_Bell_A.ogg/Ding_Dong_Bicycle_Bell_A.ogg.mp3', 0.3, 1.6, 0.8], horn: ['0/0e/Greylag_Goose_%28Anser_anser%29_-_B%C3%A6rum%2C_Norway_2021-04-03.mp3', 2.95, 0.5, 0.9], honk: ['0/0e/Greylag_Goose_%28Anser_anser%29_-_B%C3%A6rum%2C_Norway_2021-04-03.mp3', 2.95, 0.5, 1], win: ['transcoded/5/5b/Applause_i.ogg/Applause_i.ogg.mp3', 1.35, 3.2, 0.7], lose: ['transcoded/2/2c/Gong55.ogg/Gong55.ogg.mp3', 0, 2.6, 0.7] };
+const bits = {}, commons = f => `https://upload.wikimedia.org/wikipedia/commons/${f}`;
+function grab(k) {   // fetch one, find where the noise starts, and keep that bit
+  return bits[k] ||= (async () => {
+    const [f, from, len, v] = FX[k] || [], b = f && await load(commons(f)); if (!b) { delete bits[k]; return null; }
+    const d = b.getChannelData(0), R = b.sampleRate, a = from * R | 0, z = Math.min(d.length, a + len * R | 0); let top = 0; for (let i = a; i < z; i++) top = Math.max(top, Math.abs(d[i])); let on = a; while (on < z && Math.abs(d[on]) < top * .12) on++;
+    const bit = { b, from: Math.max(0, on / R - .004), len: (z - on) / R, v: v * .9 / (top || 1) };
+    if (k === 'honk') { const rate = 11025, n = bit.len * rate | 0; honker.src = wav(Array.from({ length: n }, (_, i) => String.fromCharCode(clamp(128 + 120 / top * d[Math.min(d.length - 1, (bit.from + i / rate) * R | 0)] * Math.min(1, (n - i) / 700), 0, 255) | 0)).join(''), rate); }
+    bits[k].ready = bit; return bit;
+  })();
+}
+function fx(k, v = 1, at = 0, rate = 1) {   // play one now, if it's loaded
+  const x = bits[k]?.ready; if (!AC || !loud || !x || AC.state !== 'running') return false;
+  const s = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime + at, len = x.len / rate; s.buffer = x.b; s.playbackRate.value = rate; s.connect(g).connect(out);
+  g.gain.setValueAtTime(v * x.v, t); g.gain.setValueAtTime(v * x.v, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len); s.start(t, x.from, x.len); return true;
+}
+function thud(at = 0) {   // if the drum won't load
+  if (!AC || !loud) return; const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(70, t + .16); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(out); o.start(t); o.stop(t + .16);
 }
 const S = {
-  drop: () => { note(190, 42, .5, 'sine', .95); note(95, 30, .35, 'triangle', .5); },
-  lock: () => note(380, 820, .1, 'triangle', .35),
-  join: () => { note(420, 640, .09, 'triangle', .35); note(640, 960, .12, 'triangle', .35, .09); },
-  win: () => { note(523, 523, .16, 'triangle', .4); note(784, 784, .32, 'triangle', .4, .13); },
-  drum: (n, gap) => { for (let i = 0; i < n; i++) note(i ? 210 : 250, 70, .16, 'sine', .95, i * gap); },
-  lose: () => { note(220, 150, .4, 'sawtooth', .14); },
-  poke: () => { note(700, 300, .12, 'square', .2); note(700, 300, .12, 'square', .2, .15); },
+  drop: () => fx('drop', 1), lock: () => fx('tick', .6), join: () => fx('bell', .5), win: () => fx('win', .55), lose: () => fx('lose', .55), poke: () => fx('horn', .5), buzz: () => fx('horn', .9),
+  drum: (n, gap) => { for (let i = 0; i < n; i++) fx('drum', 1, .03 + i * gap) || thud(.03 + i * gap); },
   honk: () => { if (!quiet) { honker.currentTime = 0; honker.play().catch(() => {}); } },   // this one's allowed on any phone
 };
-// Songs get loaded whole and cut up here, and the sound card does the timing. An ordinary audio player can't start or stop on a split second, and on iPhones it gives the song away while it's loading
-const tracks = new Map();   // a song's link -> the song, ready to play. Only ever keeps two: this one and the next one
+
+// ----- songs -----
+// They get loaded whole and cut up here, and the sound card does the timing. An ordinary audio player can't start or stop on a split second, and on iPhones it gives the song away while it's loading
+const tracks = new Map();   // a song's link -> the song, ready to play. Only keeps the last few
 function cue(url) {
   if (!/^https:\/\//.test(url || '')) return Promise.resolve(false);
-  if (!tracks.has(url)) {
-    tracks.set(url, (async () => {
-      const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
-      try { const raw = await (await fetch(url, { signal: c.signal })).arrayBuffer(); return await new Promise((ok, no) => desk().decodeAudioData(raw, ok, no)); } catch { tracks.delete(url); return null; } finally { clearTimeout(t); }
-    })()); for (const k of [...tracks.keys()].slice(0, -2)) tracks.delete(k);
-  }
+  if (!tracks.has(url)) { tracks.set(url, load(url).then(b => { if (!b) tracks.delete(url); return b; })); for (const k of [...tracks.keys()].slice(0, -8)) tracks.delete(k); }
   return tracks.get(url).then(Boolean);
 }
 const GAP = .45;   // seconds between a drop and the song. Long enough for the boom to finish and everybody's screen to catch up
 let turn = 0, cuts = [], spins = [];
-function cut(song, at, sec) {   // this many seconds of it, starting half a second in, with the tiniest fade at each end so it doesn't click
-  const s = AC.createBufferSource(), g = AC.createGain(), end = at + Math.min(sec, song.duration - .5); s.buffer = song; s.connect(g); g.connect(deck);
-  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + .008); g.gain.setValueAtTime(1, end - .012); g.gain.linearRampToValueAtTime(0, end); s.start(at, .5, end - at); cuts.push([s, g]);
+function cut(song, at, sec, from = .5) {   // this many seconds of it, starting half a second in, with the tiniest fade at each end so it doesn't click
+  sec = Math.min(sec, song.duration - from); if (!(sec > .05)) return;
+  const s = AC.createBufferSource(), g = AC.createGain(), end = at + sec; s.buffer = song; s.connect(g); g.connect(deck);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + .008); g.gain.setValueAtTime(1, end - .012); g.gain.linearRampToValueAtTime(0, end); s.start(at, from, sec); cuts.push([s, g]);
 }
+const ready = async (me, url) => { const song = loud && await tracks.get(url); if (me !== turn || !song) return null; if (AC.state !== 'running') await Promise.race([AC.resume(), sleep(500)]); return me === turn && AC.state === 'running' ? song : null; };   // if it's not been tapped yet it'd only save it all up and play it later
+const spin = (el, from, to) => spins.push(setTimeout(() => $(el)?.classList.add('on'), from * 1000), setTimeout(() => $(el)?.classList.remove('on'), to * 1000));
 async function clip(url, sec, again = 0, gap = GAP) {   // again: play it once more after this many seconds
-  stop(); const me = turn, disc = on => $('#disc')?.classList.toggle('on', on), song = loud && await tracks.get(url); if (me !== turn) return;
-  if (song) {
-    if (AC.state !== 'running') await Promise.race([AC.resume(), sleep(500)]); if (me !== turn || AC.state !== 'running') return;   // not been tapped yet, so it'd only save it all up and play it later
-    cut(song, AC.currentTime + gap, sec); if (again) cut(song, AC.currentTime + gap + again, sec);
-  }
-  for (const t of again ? [gap, gap + again] : [gap]) spins.push(setTimeout(disc, t * 1000, true), setTimeout(disc, (t + sec) * 1000, false));
+  stop(); const me = turn, song = await ready(me, url); if (me !== turn) return;
+  for (const t of again ? [gap, gap + again] : [gap]) { if (song) cut(song, AC.currentTime + t, sec); spin('#disc', t, t + sec); }
+}
+async function pair(urls, sec, gap = GAP, k = 0) {   // two songs, one after the other. k: 1 or 2 for just that one
+  stop(); const me = turn, l = await Promise.all(urls.map(u => ready(me, u))); if (me !== turn) return;
+  l.forEach((song, i) => { if (k && k !== i + 1) return; const t = gap + (k ? 0 : i * (sec + .25)); if (song) cut(song, AC.currentTime + t, sec); spin('#rec' + (i + 1), t, t + sec); });
+}
+// Everybody's phone knows what time it is on the host's phone, so songs can start at the same moment everywhere, and a tap means the same thing on every phone
+let skew = 0, clocks = []; const now = () => Date.now() + (HOST ? 0 : skew), lag = () => Math.min(.4, AC?.outputLatency || AC?.baseLatency || 0);   // lag: how long sound takes to get out of this phone. Wireless speakers are slow
+function tune(sent, got, back) {   // sent: when we said hello. got: when the host heard it. back: when the host replied. The quickest round trips are the most accurate
+  const t = Date.now(), trip = t - sent - (back - got); if (trip < 0 || trip > 5000) return; clocks.push([trip, (got - sent + back - t) / 2]); clocks = clocks.slice(-24); skew = [...clocks].sort((a, b) => a[0] - b[0])[0][1];
+}
+async function playAt(url, at, from, sec) {   // at: the time on the host's phone when this second of the song should come out of the speaker
+  stop(); const me = turn, song = await ready(me, url); if (me !== turn) return; const late = (now() - at) / 1000 + (song ? lag() : 0), skip = Math.max(0, late + .02);
+  if (song) cut(song, AC.currentTime + Math.max(.02, -late), sec - skip, from + skip); spin('#disc', Math.max(0, -late), sec - late);
 }
 function stop() {
-  turn++; for (const t of spins.splice(0)) clearTimeout(t); $('#disc')?.classList.remove('on');
+  turn++; for (const t of spins.splice(0)) clearTimeout(t); for (const d of $$('.disc.on:not(.go)')) d.classList.remove('on');
   for (const [s, g] of cuts.splice(0)) { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .012); try { s.stop(t + .06); } catch {} }
+}
+
+// ----- the music underneath. Proper records, picked to go with whatever's happening -----
+const BED = { party: [1444107530, 1456444818, 943946671, 6781080314, 438416571, 648149713, 1445169178, 198226129, 652255046], goose: [975136229, 520657833, 254639968], piano: [1440495621, 1440730642, 696268140], rain: [6833055080, 186092391, 1455420758], faces: [1443284439, 1440872209, 110409299], eyes: [207445080, 696655983, 1354226233, 1440832696], crumb: [1219433254, 1525307078, 254639968, 1440872209], travel: [1061447389, 443757820, 410573180, 871146601, 1597949031], think: [159363080, 1443829786, 157368722, 1434906251, 1650319530, 539447009], sneaky: [298379571, 1443809830, 272544116], scores: [196480329, 1440832696, 697251813, 976832495], win: [6781081102, 1444107530, 697251813] };   // Apple's numbers for them: Celebration, Yakety Sax, The Entertainer, Raindrops Keep Fallin' on My Head, Eye of the Tiger, Popcorn, Route 66, Green Onions, The Pink Panther, The Final Countdown and so on
+let mood = '', bedK = 0, bedNow = null, bedT; const beds = new Map(), bedAt = {}, bedLevel = {};
+function bed(want, level = .5) {   // '' switches it off, and it's silent well before any song you have to guess
+  if (!loud || Q.has('mute') || keep.get('tunes') === 0 || !BED[want]) want = ''; if (want === mood) { if (bedNow && bedNow.level !== level) { bedNow.level = level; bedNow.g.gain.setTargetAtTime(level * bedNow.v, AC.currentTime, .25); } return; }
+  mood = want; bedK++; clearTimeout(bedT); drown(want ? .5 : .22); if (want) spinBed(want, level, bedK);
+}
+const drown = s => { if (bedNow) { const { s: src, g } = bedNow, t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, s / 3); try { src.stop(t + s * 2); } catch {} bedNow = null; } };
+async function spinBed(want, level, k, skip = 0) {
+  const l = BED[want], n = bedAt[want] = ((bedAt[want] ?? Math.random() * l.length | 0) + 1) % l.length, id = l[n]; if (!LINK[id]) await links([...new Set(Object.values(BED).flat())]); if (k !== bedK) return;
+  const url = LINK[id]; if (url && !beds.has(url)) { beds.set(url, load(url)); for (const x of [...beds.keys()].slice(0, -3)) beds.delete(x); } const b = url && await beds.get(url); if (k !== bedK) return;
+  if (!b) { beds.delete(url); if (skip < 3) bedT = setTimeout(() => k === bedK && spinBed(want, level, k, skip + 1), 600); return; }
+  if (AC.state !== 'running') await Promise.race([AC.resume(), sleep(800)]); if (k !== bedK) return; if (AC.state !== 'running') { bedT = setTimeout(() => k === bedK && spinBed(want, level, k, skip), 1500); return; }
+  const v = bedLevel[id] ??= (() => { const d = b.getChannelData(0); let e = 0, c = 0; for (let i = 0; i < d.length; i += 23) { e += d[i] * d[i]; c++; } return clamp(.13 / Math.sqrt(e / c || 1), .25, 2.2); })();   // old records are quieter than new ones, so even them out
+  const s = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime, len = b.duration - .3; s.buffer = b; s.connect(g).connect(floor); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level * v, t + .7); s.start(t, .2); bedNow = { s, g, v, level };
+  bedT = setTimeout(() => { if (k !== bedK) return; const lv = bedNow?.level ?? level; drown(1.2); spinBed(want, lv, k); }, (len - 1.6) * 1000);
 }
 const LINK = {};   // Apple's song number -> a link to its 30 second preview
 const links = ids => new Promise(done => {

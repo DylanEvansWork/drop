@@ -16,7 +16,8 @@ Every round has the same five prizes: 500, 400, 300, 200 and 100. Nobody ever lo
 ## The rounds
 
 - **Beat Drop**: name the song from less than a second of it
-- **Penny Drop**: five clues, hardest first
+- **Double Drop**: two songs, smashed into one answer. *Purple Rain* and *Rain on Me* make *Purple Rain on Me*. There are over 1,000 of them
+- **Penny Drop**: five clues, and more of the letters each time
 - **Pin Drop**: work out where a photo was taken and pin it on the map
 - **Jaw Drop**: guess how big or how heavy something ridiculous is
 - **Mic Drop**: pin where the singer's from
@@ -25,10 +26,12 @@ The songs go by age. Everybody gets a turn at one picked for them: what was out 
 
 And the minigames, all live against each other:
 
-- **Eye Drop**: five quick tests of your eyes and timing. Count the dots, land the goose, cut the pizza, keep the beat, chop the sausage
+- **Needle Drop**: name that tune. First to the buzzer, one winner each
+- **Word Drop**: a song starts, then goes silent. Tap when you think the singing comes in
+- **Crumb Drop**: a goose eats the bread off a picture. Work out what's under it
+- **Eye Drop**: five quick tests of your eyes and timing, out of 18
 - **Goose Drop**: chuck the goose at somebody before it honks
 - **Piano Drop**: stay under the piano as long as you dare
-- **Egg Drop**: tap when the egg hits the pan, except you can't see it
 - **Rain Drop**: count the bananas and ignore the ducks
 - **Face Drop**: find the miserable one before anyone else
 
@@ -36,7 +39,7 @@ There are five difficulty levels, from Easy to Evil.
 
 ## Changing the questions
 
-They're plain text in `src/`: `trivia.txt`, `places.txt` and `sizes.txt`. The songs are in `songs.json`. After any change, run `python3 build.py`, which puts everything into `index.html`.
+They're plain text in `src/`: `trivia.txt`, `smashes.txt`, `places.txt`, `pictures.txt`, `intros.txt` and `sizes.txt`. The songs are in `songs.json`. After any change, run `python3 build.py`, which puts everything into `index.html`. Then `node tests/answers.test.mjs` and `node tests/scoring.test.mjs` check it's all still fair.
 
 ## How the phones talk to each other
 
@@ -44,4 +47,4 @@ There's no server. The host's phone runs the game, and every phone connects to f
 
 ## Credits
 
-Song clips stream from Apple Music. How much each song still gets played comes from Deezer. Maps are [OpenFreeMap](https://openfreemap.org), © OpenMapTiles, with data from OpenStreetMap, drawn with MapLibre. Photos stream from Wikimedia Commons, and each one's credit shows with its answer.
+Song clips and the background music stream from Apple Music. The sound effects are real recordings, streamed from Wikimedia Commons. How much each song still gets played comes from Deezer. Maps are [OpenFreeMap](https://openfreemap.org), © OpenMapTiles, with data from OpenStreetMap, drawn with MapLibre. Photos stream from Wikimedia Commons, and each one's credit shows with its answer.
